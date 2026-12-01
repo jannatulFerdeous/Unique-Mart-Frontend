@@ -1,6 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
-import logoLight from "@/images/brand/logo-light.png";
+import paymentMethods from "@/images/brand/payment-methods.png";
 import { footerColumns } from "@/shared/config/footer";
 import { company, site } from "@/shared/config/site";
 import { CallButton } from "./components/CallButton";
@@ -25,26 +24,25 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-6 flex flex-col items-center gap-4 border-t border-line-inverse pt-6 md:flex-row md:justify-between">
-          {/* The footer is dark, so it uses the logo with white lettering. */}
-          <Link
-            href="/"
-            aria-label={`${site.name} — home`}
-            className="shrink-0 focus-visible:outline-ink-inverse"
-          >
-            <Image src={logoLight} alt="" sizes="120px" className="h-10 w-auto lg:h-12" />
-          </Link>
-
-          <div className="text-center md:text-right">
-            <p className="font-medium">
-              Copyright @ {new Date().getFullYear()} {site.name}. All rights
-              reserved.
+        {/* Copyright on the left, the payment methods banner on the right;
+            stacked on phones. SSLCommerz requires the trade license number and
+            its payment banner here; the registered address is the shop address
+            already shown in the newsletter column. */}
+        <div className="flex flex-col items-center gap-4 pt-6 md:flex-row md:justify-between">
+          <div className="min-w-0 text-center md:text-left">
+            <p className="text-sm font-medium">
+              Copyright @ {new Date().getFullYear()} {site.name}. All rights reserved.
             </p>
-            {/* SSLCommerz requires the trade license number and registered address here. */}
             <p className="mt-1 text-sm text-ink-inverse-muted">
-              Trade License No. {company.tradeLicense} · Registered address: {company.registeredAddress}
+              Trade License No. {company.tradeLicense}
             </p>
           </div>
+          <Image
+            src={paymentMethods}
+            alt="Payment methods: American Express, bKash, DBBL, Diners Club, Mastercard, Nagad, Tap, Upay, Visa and OK Wallet, through SSLCommerz"
+            sizes="(min-width: 768px) 400px, 100vw"
+            className="h-auto w-full md:w-100 md:max-w-[46%]"
+          />
         </div>
       </div>
     </footer>

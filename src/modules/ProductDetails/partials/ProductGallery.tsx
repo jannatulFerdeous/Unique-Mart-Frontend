@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import type { StaticImageData } from "next/image";
+import { SoldOutBadge } from "@/common/components/SoldOutBadge";
 import { cn } from "@/shared/utils/cn";
 
 type Props = {
@@ -13,9 +14,11 @@ type Props = {
   // "cover" for real photos (used items): they fill the frame, which takes their
   // portrait 3:4 shape. Studio shots stay "contain" on a square.
   fit?: "contain" | "cover";
+  // Shown over the big photo when nothing can be bought, e.g. "Out of Stock".
+  soldOut?: string;
 };
 
-export function ProductGallery({ images, name, active, onSelect, fit = "contain" }: Props) {
+export function ProductGallery({ images, name, active, onSelect, fit = "contain", soldOut }: Props) {
   const cover = fit === "cover";
   // Hover zoom, mouse only (a tap on a phone shouldn't zoom): the photo scales
   // up around the cursor and follows it.
@@ -58,8 +61,9 @@ export function ProductGallery({ images, name, active, onSelect, fit = "contain"
         onPointerEnter={follow}
         onPointerMove={follow}
         onPointerLeave={() => setZoom(null)}
-        className={cn("min-w-0 flex-1 self-start overflow-hidden border border-line bg-surface", zoom && "cursor-zoom-in")}
+        className={cn("relative min-w-0 flex-1 self-start overflow-hidden border border-line bg-surface", zoom && "cursor-zoom-in")}
       >
+        {soldOut ? <SoldOutBadge label={soldOut} /> : null}
         <Image
           src={images[active]}
           alt={name}

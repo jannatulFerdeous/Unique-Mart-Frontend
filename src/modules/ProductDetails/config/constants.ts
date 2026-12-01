@@ -11,6 +11,7 @@ export const product_details_data: ProductDetailsData = {
     status: "Status:",
     inStock: "In Stock",
     outOfStock: "Out of Stock",
+    deliveryTime: "Delivery time:",
     color: "Colour",
     share: "Share",
     buyNow: "Buy Now",

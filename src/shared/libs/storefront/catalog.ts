@@ -209,6 +209,8 @@ export const toBrandMarks = (catalog: Catalog): BrandMark[] => {
     }));
 };
 
+export const COMING_SOON = "COMING SOON";
+
 export const toCard = (catalog: Catalog, product: ApiProduct): Product => ({
   id: product._id,
   variantId: product.hasVariants
@@ -220,7 +222,8 @@ export const toCard = (catalog: Catalog, product: ApiProduct): Product => ({
   brand: brandOf(catalog, product)?.name,
   price: salePrice(product),
   compareAt: product.discount > 0 ? product.price : undefined,
-  badge: product.isUpcoming ? "COMING SOON" : product.isExclusive ? "EXCLUSIVE" : undefined,
+  badge: product.isUpcoming ? COMING_SOON : product.isExclusive ? "EXCLUSIVE" : undefined,
+  inStock: inStock(product),
   used: isUsedProduct(product.name, catalog.nodeById.get(refId(product.mainCategoryId))?.slug),
 });
 
