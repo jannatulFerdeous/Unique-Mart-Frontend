@@ -3,6 +3,7 @@ export type ProductDetailsData = {
   labels: {
     inStock: string;
     outOfStock: string;
+    deliveryTime: string;
     status: string;
     color: string;
     share: string;

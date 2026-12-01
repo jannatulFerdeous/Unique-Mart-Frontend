@@ -1,5 +1,5 @@
 import { legalPaths, refundTimeline, returnWindowDays } from "@/shared/config/legal";
-import { deliveryChargeSummary } from "@/shared/config/shipping";
+import { deliveryChargeSummary, deliveryTimeSummary } from "@/shared/config/shipping";
 import { company, site } from "@/shared/config/site";
 import type { ProsePage } from "./types";
 
@@ -38,19 +38,16 @@ export const privacyPage: ProsePage = {
             "Your account: your name, email address, phone number and password, or your name and email from Google if you sign in with Google. A profile photo, if you add one.",
             "Your delivery addresses: the name, phone number and address you want orders sent to.",
             "Your orders: what you bought, the price, the delivery charge, any coupon you used and how each order is progressing.",
-            // TEMP: online payment (SSLCommerz) is switched off; restore when it's back.
-            // "Your payments: the payment method, the amount and whether it was paid or refunded. For online payments this includes the transaction reference SSLCOMMERZ gives us.",
-            "Your payments: the payment method, the amount and whether it was paid.",
+            "Your payments: the payment method, the amount and whether it was paid or refunded. For online payments this includes the transaction reference SSLCOMMERZ gives us.",
             "Your cart and wishlist, so they are still there when you come back or sign in on another device.",
             "Your reviews: the rating and comment you write on a product.",
             "Your email address, if you sign up for the newsletter.",
           ],
         },
-        // TEMP: online payment (SSLCommerz) is switched off; restore when it's back.
-        // {
-        //   kind: "text",
-        //   text: "We never see or store your card number, PIN or mobile banking password. Those are entered on SSLCOMMERZ's payment page, not on this site.",
-        // },
+        {
+          kind: "text",
+          text: "We never see or store your card number, PIN or mobile banking password. Those are entered on SSLCOMMERZ's payment page, not on this site.",
+        },
       ],
     },
     {
@@ -82,8 +79,7 @@ export const privacyPage: ProsePage = {
         {
           kind: "list",
           items: [
-            // TEMP: online payment (SSLCommerz) is switched off; restore when it's back.
-            // "SSLCOMMERZ, which processes online payments and refunds. It receives your name, contact details and the order amount.",
+            "SSLCOMMERZ, which processes online payments and refunds. It receives your name, contact details and the order amount.",
             "The courier delivering your order, who receives the delivery name, phone number and address.",
             "Google, only if you choose to sign in with Google.",
             "Cloudinary, which stores and serves the site's images, including a profile photo if you upload one.",
@@ -223,9 +219,7 @@ export const cookiePage: ProsePage = {
       blocks: [
         {
           kind: "text",
-          // TEMP: online payment (SSLCommerz) is switched off; restore when it's back.
-          // text: "We use no web beacons, tracking pixels or fingerprinting. Product and brand images load from Cloudinary, which serves the site's images. When you pay online you are taken to SSLCOMMERZ, and its own cookie policy applies on its pages.",
-          text: "We use no web beacons, tracking pixels or fingerprinting. Product and brand images load from Cloudinary, which serves the site's images.",
+          text: "We use no web beacons, tracking pixels or fingerprinting. Product and brand images load from Cloudinary, which serves the site's images. When you pay online you are taken to SSLCOMMERZ, and its own cookie policy applies on its pages.",
         },
       ],
     },
@@ -325,21 +319,16 @@ export const termsPage: ProsePage = {
     {
       heading: "Payment",
       blocks: [
-        // TEMP: online payment (SSLCommerz) is switched off; restore when it's back.
-        // {
-        //   kind: "text",
-        //   text: "You can pay in either of two ways:",
-        // },
-        // {
-        //   kind: "list",
-        //   items: [
-        //     "Full payment online through SSLCOMMERZ, by card, mobile banking or internet banking. We confirm the order once SSLCOMMERZ has verified the payment.",
-        //     "Cash on delivery, paid in full to the courier when the order arrives.",
-        //   ],
-        // },
         {
           kind: "text",
-          text: "Orders are paid by cash on delivery, in full to the courier when the order arrives. At our shop you can pay in person.",
+          text: "You can pay in either of two ways:",
+        },
+        {
+          kind: "list",
+          items: [
+            "Full payment online through SSLCOMMERZ, by card, mobile banking or internet banking. We confirm the order once SSLCOMMERZ has verified the payment.",
+            "Cash on delivery, paid in full to the courier when the order arrives.",
+          ],
         },
         {
           kind: "text",
@@ -356,7 +345,7 @@ export const termsPage: ProsePage = {
         },
         {
           kind: "text",
-          text: "How long delivery takes depends on your address and the courier serving it. Delays caused by couriers, weather or other events outside our control are not a breach of these terms, and we will tell you as soon as we know about one.",
+          text: `Orders are delivered ${deliveryTimeSummary}. Delays caused by couriers, weather or other events outside our control are not a breach of these terms, and we will tell you as soon as we know about one.`,
         },
       ],
     },
@@ -365,9 +354,7 @@ export const termsPage: ProsePage = {
       blocks: [
         {
           kind: "text",
-          // TEMP: online payment (SSLCommerz) is switched off; restore when it's back.
-          // text: `You can also see products and buy in person at our shop: ${site.address}. It is open ${site.hours.toLowerCase()}. These terms apply to shop purchases too, apart from the sections on delivery and online payment.`,
-          text: `You can also see products and buy in person at our shop: ${site.address}. It is open ${site.hours.toLowerCase()}. These terms apply to shop purchases too, apart from the section on delivery.`,
+          text: `You can also see products and buy in person at our shop: ${site.address}. It is open ${site.hours.toLowerCase()}. These terms apply to shop purchases too, apart from the sections on delivery and online payment.`,
         },
       ],
     },

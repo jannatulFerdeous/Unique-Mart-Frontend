@@ -14,6 +14,8 @@ export type Product = {
   compareAt?: number;
   rating?: number;
   badge?: string;
+  // False when nothing is left to buy; the card labels its photo.
+  inStock?: boolean;
   // Second-hand: no cart or checkout, shoppers call or WhatsApp to buy.
   used?: boolean;
 };

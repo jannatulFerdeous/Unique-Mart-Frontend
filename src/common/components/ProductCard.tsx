@@ -1,11 +1,16 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Star } from "lucide-react";
+import { SoldOutBadge } from "@/common/components/SoldOutBadge";
 import { WishlistButton } from "@/common/components/WishlistButton";
 import type { Product } from "@/shared/config/catalog";
 import { cn } from "@/shared/utils/cn";
 import { USED_PRICE_LABEL } from "@/shared/config/used";
+import { COMING_SOON } from "@/shared/libs/storefront/catalog";
 import { formatPrice } from "@/shared/utils/price";
+
+// Upcoming products carry their COMING SOON ribbon instead.
+const OUT_OF_STOCK = "Out of Stock";
 
 type Props = {
   product: Product;
@@ -13,7 +18,7 @@ type Props = {
 };
 
 export function ProductCard({ product, ribbon }: Props) {
-  const { id, variantId, slug, name, image, brand, price, compareAt, rating, badge, used } = product;
+  const { id, variantId, slug, name, image, brand, price, compareAt, rating, badge, used, inStock } = product;
   const href = `/shop/product/${slug}`;
   const corner = ribbon ?? badge;
 
@@ -32,7 +37,8 @@ export function ProductCard({ product, ribbon }: Props) {
 
       <WishlistButton productId={id} variantId={variantId} name={name} />
 
-      <Link href={href} tabIndex={-1} aria-hidden className="block">
+      <Link href={href} tabIndex={-1} aria-hidden className="relative block">
+        {inStock === false && badge !== COMING_SOON ? <SoldOutBadge label={OUT_OF_STOCK} /> : null}
         <Image
           src={image}
           alt=""

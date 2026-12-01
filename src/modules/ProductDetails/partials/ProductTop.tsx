@@ -15,8 +15,9 @@ import { useGetProductReviewsQuery } from "@/redux/features/review/reviewApi";
 import { summarise } from "@/redux/features/review/review.types";
 import { MAX_QUANTITY } from "@/shared/libs/cart";
 import type { Product, ProductDetail } from "@/shared/config/catalog";
+import { deliveryTimeSummary } from "@/shared/config/shipping";
 import { site, telHref, whatsappHref } from "@/shared/config/site";
-import { productHref } from "@/shared/libs/storefront/catalog";
+import { COMING_SOON, productHref } from "@/shared/libs/storefront/catalog";
 import { useSignInFirst } from "@/shared/libs/useSignInFirst";
 import { cn } from "@/shared/utils/cn";
 import { formatPrice } from "@/shared/utils/price";
@@ -124,6 +125,7 @@ export function ProductTop({ product, detail }: Props) {
         active={image}
         onSelect={setImage}
         fit={product.used ? "cover" : "contain"}
+        soldOut={available || product.badge === COMING_SOON ? undefined : labels.outOfStock}
       />
 
       <div>
@@ -154,6 +156,12 @@ export function ProductTop({ product, detail }: Props) {
             </p>
           ) : null}
         </div>
+
+        {!product.used && (
+          <p className="mt-2 text-ink-muted">
+            {labels.deliveryTime} <span className="font-medium text-ink">{deliveryTimeSummary}</span>
+          </p>
+        )}
 
         {/* Used items show no price: shoppers call or WhatsApp for it. */}
         {!product.used && (
