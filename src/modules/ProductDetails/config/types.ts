@@ -4,6 +4,7 @@ export type ProductDetailsData = {
     inStock: string;
     outOfStock: string;
     deliveryTime: string;
+    availability: string;
     status: string;
     color: string;
     share: string;

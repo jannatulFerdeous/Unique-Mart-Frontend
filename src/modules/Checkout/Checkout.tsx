@@ -17,7 +17,6 @@ import { PAYMENT_METHODS, type PaymentMethod } from "@/redux/features/payment/pa
 import { legalPaths } from "@/shared/config/legal";
 import { deliveryChargeFor, deliveryDaysFor } from "@/shared/config/shipping";
 import { useCart, type CartLine } from "@/shared/libs/cart";
-import { goToPayment, openPaymentWindow, usePaymentPopup } from "@/shared/libs/paymentPopup";
 import { useSignInFirst } from "@/shared/libs/useSignInFirst";
 import { cn } from "@/shared/utils/cn";
 import { formatPrice } from "@/shared/utils/price";
@@ -28,15 +27,13 @@ const primaryAction =
   "mt-2 rounded-control bg-tertiary px-6 py-3 font-bold text-tertiary-contrast transition-colors hover:bg-tertiary-hover";
 
 export function Checkout() {
-  const router = useRouter();
   const { signedIn, goSignIn } = useSignInFirst();
   const cart = useCart();
   const addresses = useGetAddressesQuery(undefined, { skip: !signedIn });
   // The basket as it was when the order went in. The backend empties the cart,
-  // but the page stays here while the shopper pays in the pop-up.
+  // but the page stays here until it moves on to SSLCommerz or the order.
   const [held, setHeld] = useState<CartLine[] | null>(null);
   const lines = held ?? cart.lines;
-  const payment = usePaymentPopup((orderId, result) => router.push(`/account/orders/${orderId}?payment=${result}`));
 
   return (
     <>
@@ -75,7 +72,7 @@ export function Checkout() {
             </Link>
           </CartNotice>
         ) : (
-          <CheckoutForm addresses={addresses.data ?? []} lines={lines} onHold={setHeld} payment={payment} />
+          <CheckoutForm addresses={addresses.data ?? []} lines={lines} onHold={setHeld} />
         )}
       </div>
     </>
@@ -86,12 +83,10 @@ function CheckoutForm({
   addresses,
   lines,
   onHold,
-  payment,
 }: {
   addresses: Address[];
   lines: CartLine[];
   onHold: (lines: CartLine[] | null) => void;
-  payment: ReturnType<typeof usePaymentPopup>;
 }) {
   const router = useRouter();
   const [chosen, setChosen] = useState<string | null>(null);
@@ -113,13 +108,11 @@ function CheckoutForm({
   const delivery = selected ? deliveryChargeFor(selected) : undefined;
 
   // Places the order (the backend empties the cart). Cash on delivery goes
-  // straight to the order; full payment hands over to SSLCommerz in a pop-up.
+  // straight to the order; full payment sends this tab to SSLCommerz.
   const place = async () => {
     if (!selected || !agreed) return;
     setFailure(null);
     setLeaving(true);
-    // Opened now, during the click, or the browser blocks it.
-    const popup = method === "sslcommerz" ? openPaymentWindow() : null;
     onHold(lines);
     let orderId: string;
     try {
@@ -129,7 +122,6 @@ function CheckoutForm({
           ...(coupon && { couponCode: coupon.code }),
         }).unwrap())._id;
     } catch (problem) {
-      popup?.close();
       onHold(null);
       setLeaving(false);
       setFailure(apiErrorMessage(problem, "Couldn't place your order. Please try again."));
@@ -141,53 +133,30 @@ function CheckoutForm({
     }
     try {
       const { checkoutUrl } = await createPayment({ orderId }).unwrap();
-      // A blocked pop-up sends this whole tab to SSLCommerz instead.
-      goToPayment(popup, checkoutUrl);
-      if (popup) {
-        payment.start(orderId, popup);
-        setLeaving(false);
-      }
+      // SSLCommerz sends the shopper back to /payment/result, which shows the order.
+      window.location.assign(checkoutUrl);
     } catch (problem) {
-      popup?.close();
       // The order is placed; say why SSLCommerz didn't open, and it can be paid from its page.
       setLeaving(false);
       setUnpaid({ orderId, reason: apiErrorMessage(problem, copy.unpaidFallback) });
     }
   };
 
-  const shownOrder = payment.orderId ?? unpaid?.orderId;
-  if (shownOrder) {
+  if (unpaid) {
     return (
       <div className="mt-6 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <section aria-labelledby="checkout-paying" className="min-w-0 rounded-card border border-line bg-surface p-5">
           <h2 id="checkout-paying" className="flex items-center gap-2 font-sans font-bold text-ink">
             <CreditCard className="size-5 text-tertiary" aria-hidden />
-            {unpaid ? copy.unpaidHeading : copy.payingHeading}
+            {copy.unpaidHeading}
           </h2>
-          {unpaid ? (
-            <>
-              <p role="alert" className="mt-3 text-sm font-medium text-danger">
-                {unpaid.reason}
-              </p>
-              <p className="mt-2 text-sm text-ink-muted">{copy.unpaidBody}</p>
-            </>
-          ) : (
-            <p role="status" className="mt-3 text-sm text-ink-muted">
-              {payment.closed ? copy.payingClosed : copy.payingBody}
-            </p>
-          )}
+          <p role="alert" className="mt-3 text-sm font-medium text-danger">
+            {unpaid.reason}
+          </p>
+          <p className="mt-2 text-sm text-ink-muted">{copy.unpaidBody}</p>
           <div className="mt-5 flex flex-wrap gap-3">
-            {!unpaid && !payment.closed && (
-              <button
-                type="button"
-                onClick={payment.focus}
-                className="rounded-control bg-tertiary px-5 py-2.5 font-bold text-tertiary-contrast transition-colors hover:bg-tertiary-hover"
-              >
-                {copy.showWindow}
-              </button>
-            )}
             <Link
-              href={`/account/orders/${shownOrder}?placed=1`}
+              href={`/account/orders/${unpaid.orderId}?placed=1`}
               className="rounded-control border border-line px-5 py-2.5 font-medium text-ink transition-colors hover:border-line-strong"
             >
               {copy.viewOrder}
@@ -199,7 +168,7 @@ function CheckoutForm({
           lines={lines}
           delivery={delivery}
           discount={coupon}
-          action={unpaid ? false : <p className="mt-5 text-sm text-ink-muted">{copy.methods.sslcommerz.placing}</p>}
+          action={false}
         />
       </div>
     );
@@ -322,6 +291,9 @@ function CheckoutForm({
               );
             })}
           </div>
+          <p lang="bn" className="mt-4 rounded-control bg-tertiary-soft p-3 text-sm leading-relaxed text-tertiary">
+            {copy.priceNotice}
+          </p>
         </section>
       </div>
 
@@ -333,7 +305,7 @@ function CheckoutForm({
           coupon={COUPONS_AT_CHECKOUT && <CouponBox lines={lines} applied={coupon} onApplied={setCoupon} />}
           action={
             <>
-              <label className="mt-5 flex cursor-pointer items-start gap-2.5 text-sm text-ink-muted">
+              <label className="mt-5 flex cursor-pointer items-start gap-2.5 text-sm text-ink">
                 <input
                   type="checkbox"
                   checked={agreed}
@@ -356,7 +328,6 @@ function CheckoutForm({
               >
                 {leaving ? copy.methods[method].placing : copy.methods[method].place}
               </button>
-              {!agreed && selected && !adding && <p className="mt-2 text-xs text-ink-muted">{copy.agreeNeeded}</p>}
             </>
           }
         />
@@ -374,7 +345,7 @@ function CheckoutForm({
 // Opens in a new tab so the checkout (address, coupon, tick) isn't lost.
 function PolicyLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <Link href={href} target="_blank" rel="noopener noreferrer" className="font-medium text-tertiary underline">
+    <Link href={href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-tertiary">
       {children}
     </Link>
   );
