@@ -125,7 +125,11 @@ export function ProductTop({ product, detail }: Props) {
         active={image}
         onSelect={setImage}
         fit={product.used ? "cover" : "contain"}
-        soldOut={available || product.badge === COMING_SOON ? undefined : labels.outOfStock}
+        stock={
+          product.badge === COMING_SOON
+            ? undefined
+            : { label: available ? labels.inStock : labels.outOfStock, inStock: available }
+        }
       />
 
       <div>

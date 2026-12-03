@@ -1,4 +1,4 @@
-import { deliveryChargeSummary } from "@/shared/config/shipping";
+import { deliveryChargeSummary, deliveryTimeSummary } from "@/shared/config/shipping";
 import { site } from "@/shared/config/site";
 
 export type Store = {
@@ -35,6 +35,10 @@ export const stores_data = {
     {
       title: "Where we deliver",
       body: "Anywhere in Bangladesh, through our courier partners.",
+    },
+    {
+      title: "Delivery time",
+      body: `${deliveryTimeSummary[0]?.toUpperCase()}${deliveryTimeSummary.slice(1)}.`,
     },
     {
       title: "Delivery charge",

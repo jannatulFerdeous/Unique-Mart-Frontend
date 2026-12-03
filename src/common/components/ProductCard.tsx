@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Star } from "lucide-react";
-import { SoldOutBadge } from "@/common/components/SoldOutBadge";
+import { StockBadge } from "@/common/components/StockBadge";
 import { WishlistButton } from "@/common/components/WishlistButton";
 import type { Product } from "@/shared/config/catalog";
 import { cn } from "@/shared/utils/cn";
@@ -38,7 +38,7 @@ export function ProductCard({ product, ribbon }: Props) {
       <WishlistButton productId={id} variantId={variantId} name={name} />
 
       <Link href={href} tabIndex={-1} aria-hidden className="relative block">
-        {inStock === false && badge !== COMING_SOON ? <SoldOutBadge label={OUT_OF_STOCK} /> : null}
+        {inStock === false && badge !== COMING_SOON ? <StockBadge label={OUT_OF_STOCK} inStock={false} /> : null}
         <Image
           src={image}
           alt=""

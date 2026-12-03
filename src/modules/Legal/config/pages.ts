@@ -514,6 +514,15 @@ export const refundPage: ProsePage = {
       ],
     },
     {
+      heading: "Delivery time",
+      blocks: [
+        {
+          kind: "text",
+          text: `Orders are delivered ${deliveryTimeSummary}. Return windows count from the day your order is delivered.`,
+        },
+      ],
+    },
+    {
       heading: "Delivery charges",
       blocks: [
         {

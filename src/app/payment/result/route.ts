@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { PAYMENT_MESSAGE, PAYMENT_RESULTS, type PaymentMessage } from "@/redux/features/payment/payment.types";
 
 // The backend's PAYMENT_RESULT_URL: after SSLCommerz it sends the shopper here
-// with ?payment_status=success|failed|cancelled&order_id=…. Checkout opens
+// with ?payment_status=success|failed|cancelled&order_id=…. The order page opens
 // SSLCommerz in a pop-up, so this hands the result to the page that opened it
 // and closes. Without one (the pop-up was blocked and the whole tab went), or
 // if SSLCommerz cut the pop-up off from it, it shows the order with the result.
