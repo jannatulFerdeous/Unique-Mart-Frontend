@@ -46,10 +46,4 @@ export type CategoryData = {
   pageSize: number;
   previous: string;
   next: string;
-  priceTable: {
-    headingTemplate: string;
-    product: string;
-    price: string;
-    note: string;
-  };
 };

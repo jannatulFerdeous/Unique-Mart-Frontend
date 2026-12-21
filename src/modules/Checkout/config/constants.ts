@@ -1,7 +1,3 @@
-import { legalPaths, refundTimeline, returnWindowDays } from "@/shared/config/legal";
-import { deliveryChargeSummary } from "@/shared/config/shipping";
-import { site } from "@/shared/config/site";
-
 // The coupon list at checkout. Set false to hide it.
 export const COUPONS_AT_CHECKOUT = true;
 
@@ -23,7 +19,7 @@ export const checkout_data = {
   firstAddress: "Where should we deliver? Add an address to continue.",
   default: "Default",
   needAddress: "Choose or add a delivery address to place your order.",
-  deliveryTo: "Delivery {price}",
+  deliveryTo: "Delivery {price} · within {days} days",
 
   couponsHeading: "Coupons",
   couponsLoading: "Finding coupons for your basket…",
@@ -46,10 +42,13 @@ export const checkout_data = {
   agreeRefund: "Return & Refund Policy",
 
   paymentHeading: "Payment",
+  // Shown under the payment options, in Bangla as the client asked.
+  priceNotice:
+    "কারিগরি ত্রুটির কারণে যদি পণ্যের মূল্যে কোনো অসঙ্গতি দেখা যায়, তবে ইউনিক অ্যান্ড স্মার্ট কর্তৃপক্ষ অর্ডার বাতিলের অধিকার সংরক্ষণ করে।",
   methods: {
     sslcommerz: {
       label: "Full payment",
-      note: "Pay the whole amount now by card, mobile banking or internet banking. SSLCommerz opens in a pop-up window.",
+      note: "Pay the whole amount now by card, mobile banking or internet banking. You finish paying on SSLCommerz.",
       place: "Place order and pay",
       placing: "Opening SSLCommerz…",
     },
@@ -61,65 +60,8 @@ export const checkout_data = {
     },
   },
 
-  payingHeading: "Finish paying in the SSLCommerz window",
-  payingBody: "Your order is placed. Complete the payment in the pop-up window and this page will update when it's done.",
-  payingClosed:
-    "The payment window was closed. If you finished paying, this page will update in a moment. If not, you can pay from your order.",
   unpaidHeading: "Your order is placed, but SSLCommerz didn't open",
   unpaidBody: "Nothing has been charged. You can pay for it from your order.",
   unpaidFallback: "Couldn't start the payment.",
-  showWindow: "Show the payment window",
   viewOrder: "Go to my order",
-} as const;
-
-// The agreement shown when the shopper presses Place order. Short versions of
-// each policy; the full pages are linked. The box starts unticked (SSLCommerz rule).
-export const agreement = {
-  title: "Before you place your order",
-  intro: "Please read this short summary of our policies. The full versions are linked below.",
-  sections: [
-    {
-      heading: "Returns & refunds",
-      href: legalPaths.refund,
-      link: "Read the full Return & Refund Policy",
-      points: [
-        `Report a damaged, faulty or wrong item within ${returnWindowDays} days of delivery.`,
-        "Return it unused, in its original packaging, with all accessories and the invoice.",
-        `Approved refunds are completed within ${refundTimeline}, to the payment method you used.`,
-        "You can cancel from your account until the order is shipped.",
-      ],
-    },
-    {
-      heading: "Delivery",
-      points: [
-        "We deliver anywhere in Bangladesh.",
-        `Delivery charge: ${deliveryChargeSummary}. It is shown in your order summary.`,
-      ],
-    },
-    {
-      heading: "Terms & conditions",
-      href: legalPaths.terms,
-      link: "Read the full Terms & Conditions",
-      points: [
-        "You are responsible for orders placed from your account, so keep your details correct.",
-        "The price that applies is the one shown when you place the order.",
-        "Warranty is given by the manufacturer on its own terms. Keep your invoice for claims.",
-      ],
-    },
-    {
-      heading: "Privacy",
-      href: legalPaths.privacy,
-      link: "Read the full Privacy Policy",
-      points: [
-        "We use your name, phone and address only to process and deliver your order and to contact you about it.",
-        "Online payments go through SSLCOMMERZ. We never see or store your card or mobile banking details.",
-        "We do not sell your information.",
-      ],
-    },
-  ],
-  contact: `Questions? Call ${site.phone} or email ${site.email}.`,
-  confirm: "Agree & place order",
-  cancel: "Cancel",
-  close: "Close",
-  tickFirst: "Tick the box above to continue.",
 } as const;

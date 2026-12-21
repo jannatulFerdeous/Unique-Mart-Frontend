@@ -4,7 +4,6 @@ import { category_data } from "./config/constants";
 import type { ListingProduct } from "./config/types";
 import { CategoryBrowser } from "./partials/CategoryBrowser";
 import { CategoryIntro } from "./partials/CategoryIntro";
-import { CategoryPriceTable } from "./partials/CategoryPriceTable";
 
 type Link = { slug: string; name: string; href: string };
 
@@ -22,7 +21,7 @@ type Props = {
 
 export function Category({ name, slug, trail, items, childLinks, facetGroups, heading }: Props) {
   const { emptyTitle, emptyBody } = category_data;
-  // Used items have no public price, so they stay out of "from" and the price list.
+  // Used items have no public price, so they stay out of "from".
   const products: Product[] = items.map((item) => item.product).filter((product) => !product.used);
   const from = products.length
     ? Math.min(...products.map((product) => product.price))
@@ -69,8 +68,6 @@ export function Category({ name, slug, trail, items, childLinks, facetGroups, he
           )}
         </div>
       </section>
-
-      <CategoryPriceTable name={name} products={products} />
     </>
   );
 }

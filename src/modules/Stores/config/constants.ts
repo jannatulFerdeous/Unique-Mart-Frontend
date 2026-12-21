@@ -1,4 +1,4 @@
-import { deliveryChargeSummary } from "@/shared/config/shipping";
+import { deliveryChargeSummary, deliveryTimeSummary } from "@/shared/config/shipping";
 import { site } from "@/shared/config/site";
 
 export type Store = {
@@ -37,14 +37,16 @@ export const stores_data = {
       body: "Anywhere in Bangladesh, through our courier partners.",
     },
     {
+      title: "Delivery time",
+      body: `${deliveryTimeSummary[0]?.toUpperCase()}${deliveryTimeSummary.slice(1)}.`,
+    },
+    {
       title: "Delivery charge",
       body: `${deliveryChargeSummary[0]?.toUpperCase()}${deliveryChargeSummary.slice(1)}. Checkout shows the charge before you place your order.`,
     },
     {
       title: "How you pay",
-      // TEMP: online payment (SSLCommerz) is switched off; restore when it's back.
-      // body: "Pay online through SSLCOMMERZ, or cash on delivery when your order arrives.",
-      body: "Cash on delivery: pay in cash when your order arrives.",
+      body: "Pay online through SSLCOMMERZ, or cash on delivery when your order arrives.",
     },
   ],
 

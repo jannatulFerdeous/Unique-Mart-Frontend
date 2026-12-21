@@ -120,6 +120,19 @@ export function ProductTabs({ productId, detail }: Props) {
             {detail.richDescription.title}
           </h2>
 
+          {/* SSLCommerz asks for stock status in the product description. */}
+          <p className="mt-3 text-ink-muted">
+            {labels.availability}{" "}
+            <span
+              className={cn(
+                "ml-1 inline-block rounded-full px-2.5 py-0.5 text-sm font-bold",
+                detail.inStock ? "bg-tertiary-soft text-tertiary" : "bg-danger-soft text-danger",
+              )}
+            >
+              {detail.inStock ? labels.inStock : labels.outOfStock}
+            </span>
+          </p>
+
           {/* Sanitised on the server (shared/libs/storefront/description.ts). */}
           <div
             className="rich-text mt-4 leading-[1.85] text-ink-muted"

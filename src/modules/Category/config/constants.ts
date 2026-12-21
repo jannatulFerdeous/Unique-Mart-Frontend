@@ -40,11 +40,4 @@ export const category_data: CategoryData = {
   pageSize: 24,
   previous: "Previous",
   next: "Next",
-
-  priceTable: {
-    headingTemplate: "Latest {name} price list",
-    product: "Product",
-    price: "Price in BDT",
-    note: "Prices are the current online price and change with offers.",
-  },
 };
