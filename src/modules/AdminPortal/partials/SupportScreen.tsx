@@ -2,17 +2,26 @@
 
 import { useState, type FormEvent } from "react";
 import { apiErrorMessage } from "@/redux/api/errors";
-import { REPORT_LIMITS, useCreateReportMutation, useGetMyReportsQuery } from "@/redux/features/report/reportApi";
+import {
+  REPORT_LIMITS,
+  REPORT_LIST_POLL_MS,
+  useCreateReportMutation,
+  useGetMyReportsQuery,
+} from "@/redux/features/report/reportApi";
 import { formatDate, formatDateTime } from "@/shared/libs/admin/format";
 import { Button } from "../components/Button";
 import { Field, Input, Textarea } from "../components/Field";
 import { EmptyState, Panel, ScreenHeader } from "../components/Panel";
+import { ReportThread } from "../components/ReportThread";
 import { StatusPill } from "../components/StatusPill";
 import { REPORT_STATUS_META } from "../config/feedback";
 import { blurbFor } from "./AdminSidebar";
 
 export function SupportScreen() {
-  const { data: reports = [], isLoading, isError, error, refetch } = useGetMyReportsQuery();
+  const { data: reports = [], isLoading, isError, error, refetch } = useGetMyReportsQuery(undefined, {
+    pollingInterval: REPORT_LIST_POLL_MS,
+    skipPollingIfUnfocused: true,
+  });
 
   return (
     <>
@@ -31,7 +40,7 @@ export function SupportScreen() {
               action={<Button onClick={() => refetch()}>Try again</Button>}
             />
           ) : reports.length === 0 ? (
-            <EmptyState title="Nothing sent yet" body="Requests you send show here with where they're up to." />
+            <EmptyState title="Nothing sent yet" body="Requests you send show here with their status and our replies." />
           ) : (
             <ul className="divide-y divide-line">
               {reports.map((report) => {
@@ -40,7 +49,10 @@ export function SupportScreen() {
                   <li key={report._id} className="py-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="font-medium text-ink">{report.title}</p>
-                      <StatusPill label={meta.label} tone={meta.tone} />
+                      <span className="flex flex-wrap items-center gap-2">
+                        {report.lastMessageFrom === "staff" && <StatusPill label="Support replied" tone="warning" />}
+                        <StatusPill label={meta.label} tone={meta.tone} />
+                      </span>
                     </div>
                     <p className="mt-0.5 text-xs text-ink-subtle">
                       <time dateTime={report.createdAt} title={formatDateTime(report.createdAt)}>
@@ -48,6 +60,7 @@ export function SupportScreen() {
                       </time>
                     </p>
                     <p className="mt-2 text-sm whitespace-pre-line text-ink-muted">{report.description}</p>
+                    <ReportThread report={report} side="customer" />
                   </li>
                 );
               })}
@@ -118,7 +131,7 @@ function ReportForm() {
         <div className="mt-5 flex items-center justify-end gap-3">
           {sent && (
             <p role="status" className="text-sm font-medium text-good">
-              Sent. We&apos;ll update its status here.
+              Sent. We&apos;ll reply and update its status here.
             </p>
           )}
           <Button type="submit" variant="primary" disabled={sending}>

@@ -15,7 +15,25 @@ export type Report = {
   status: ReportStatus;
   createdAt: string;
   updatedAt: string;
+  // Only on the two lists: how many messages, and who wrote the latest.
+  messageCount?: number;
+  lastMessageFrom?: "staff" | "customer" | null;
 };
+
+// One message on a report. `authorName` is only sent to staff.
+export type ReportMessage = {
+  _id: string;
+  fromStaff: boolean;
+  text: string;
+  createdAt: string;
+  authorName?: string;
+};
+
+// Mirrors the backend `REPORT_MESSAGE_MAX_LENGTH`.
+export const REPORT_MESSAGE_MAX = 2000;
+
+// How often the lists look for new replies and statuses.
+export const REPORT_LIST_POLL_MS = 60_000;
 
 // Mirrors the backend `createReportValidationSchema`.
 export type ReportFields = { title: string; description: string };
@@ -24,6 +42,7 @@ export const REPORT_LIMITS = { title: { min: 3, max: 200 }, description: { min: 
 
 const ALL = { type: TAG.report, id: "LIST" } as const;
 const MINE = { type: TAG.report, id: "MINE" } as const;
+const thread = (id: string) => ({ type: TAG.report, id: `THREAD-${id}` }) as const;
 
 export const reportApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
@@ -52,6 +71,19 @@ export const reportApi = baseApi.injectEndpoints({
       invalidatesTags: [ALL, MINE],
     }),
 
+    // The conversation on a report, oldest first: its sender and admins.
+    getReportMessages: build.query<ReportMessage[], string>({
+      query: (id) => `/reports/${id}/messages`,
+      transformResponse: (response: ApiResponse<ReportMessage[]>) => response.data,
+      providesTags: (_result, _error, id) => [thread(id)],
+    }),
+
+    sendReportMessage: build.mutation<ReportMessage, { id: string; text: string }>({
+      query: ({ id, text }) => ({ url: `/reports/${id}/messages`, method: "POST", body: { text } }),
+      transformResponse: (response: ApiResponse<ReportMessage>) => response.data,
+      invalidatesTags: (_result, _error, { id }) => [thread(id), ALL, MINE],
+    }),
+
     deleteReport: build.mutation<null, string>({
       query: (id) => ({ url: `/reports/${id}`, method: "DELETE" }),
       transformResponse: () => null,
@@ -66,4 +98,6 @@ export const {
   useGetAllReportsQuery,
   useSetReportStatusMutation,
   useDeleteReportMutation,
+  useGetReportMessagesQuery,
+  useSendReportMessageMutation,
 } = reportApi;

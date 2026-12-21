@@ -5,7 +5,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Banknote, CreditCard, MapPin, Plus } from "lucide-react";
 // Only the form, not the whole dashboard module.
-import { AddressForm, ADDRESS_LABEL_NAME } from "@/modules/AdminPortal/components/AddressForm";
+import {
+  AddressForm,
+  ADDRESS_LABEL_NAME,
+} from "@/modules/AdminPortal/components/AddressForm";
 import { CartNotice, OrderSummary } from "@/modules/Cart";
 import { ProductBreadcrumb } from "@/modules/ProductDetails";
 import { apiErrorMessage } from "@/redux/api/errors";
@@ -19,15 +22,22 @@ import { useCreatePaymentMutation } from "@/redux/features/payment/paymentApi";
 import type { PaymentMethod } from "@/redux/features/payment/payment.types";
 
 // TEMP: was PAYMENT_METHODS (["sslcommerz", "cod"]).
-const CHECKOUT_METHODS: readonly PaymentMethod[] = ["cod"];
+const CHECKOUT_METHODS: readonly PaymentMethod[] = ["cod", "sslcommerz"];
 import { deliveryChargeFor } from "@/shared/config/shipping";
 import { useCart, type CartLine } from "@/shared/libs/cart";
-import { goToPayment, openPaymentWindow, usePaymentPopup } from "@/shared/libs/paymentPopup";
+import {
+  goToPayment,
+  openPaymentWindow,
+  usePaymentPopup,
+} from "@/shared/libs/paymentPopup";
 import { useSignInFirst } from "@/shared/libs/useSignInFirst";
 import { cn } from "@/shared/utils/cn";
 import { formatPrice } from "@/shared/utils/price";
 import { COUPONS_AT_CHECKOUT, checkout_data as copy } from "./config/constants";
-import { AgreementDialog, type AgreementDialogHandle } from "./partials/AgreementDialog";
+import {
+  AgreementDialog,
+  type AgreementDialogHandle,
+} from "./partials/AgreementDialog";
 import { CouponBox, type AppliedCoupon } from "./partials/CouponBox";
 
 const primaryAction =
@@ -42,12 +52,18 @@ export function Checkout() {
   // but the page stays here while the shopper pays in the pop-up.
   const [held, setHeld] = useState<CartLine[] | null>(null);
   const lines = held ?? cart.lines;
-  const payment = usePaymentPopup((orderId, result) => router.push(`/account/orders/${orderId}?payment=${result}`));
+  const payment = usePaymentPopup((orderId, result) =>
+    router.push(`/account/orders/${orderId}?payment=${result}`),
+  );
 
   return (
     <>
       <ProductBreadcrumb
-        trail={[{ label: "Home", href: "/" }, { label: "Cart List", href: "/cart" }, { label: copy.title }]}
+        trail={[
+          { label: "Home", href: "/" },
+          { label: "Cart List", href: "/cart" },
+          { label: copy.title },
+        ]}
       />
 
       <div className="container-page py-8">
@@ -62,7 +78,10 @@ export function Checkout() {
         ) : !held && (cart.isLoading || addresses.isLoading) ? (
           <CartNotice title={copy.loading} />
         ) : !held && (cart.isError || addresses.isError) ? (
-          <CartNotice title={copy.errorTitle} body={apiErrorMessage(cart.error ?? addresses.error)}>
+          <CartNotice
+            title={copy.errorTitle}
+            body={apiErrorMessage(cart.error ?? addresses.error)}
+          >
             <button
               type="button"
               onClick={() => {
@@ -81,7 +100,12 @@ export function Checkout() {
             </Link>
           </CartNotice>
         ) : (
-          <CheckoutForm addresses={addresses.data ?? []} lines={lines} onHold={setHeld} payment={payment} />
+          <CheckoutForm
+            addresses={addresses.data ?? []}
+            lines={lines}
+            onHold={setHeld}
+            payment={payment}
+          />
         )}
       </div>
     </>
@@ -110,12 +134,18 @@ function CheckoutForm({
   // Place order opens the policy agreement; the order goes in only from there.
   const agreementDialog = useRef<AgreementDialogHandle>(null);
   // An order that went in but whose payment couldn't be started.
-  const [unpaid, setUnpaid] = useState<{ orderId: string; reason: string } | null>(null);
+  const [unpaid, setUnpaid] = useState<{
+    orderId: string;
+    reason: string;
+  } | null>(null);
   const [createOrder] = useCreateOrderMutation();
   const [createPayment] = useCreatePaymentMutation();
 
   // The pick, else the default address, else the first one.
-  const selected = addresses.find((each) => each._id === chosen) ?? addresses.find((each) => each.isDefault) ?? addresses[0];
+  const selected =
+    addresses.find((each) => each._id === chosen) ??
+    addresses.find((each) => each.isDefault) ??
+    addresses[0];
   // Set by the address's district; unknown until there is one.
   const delivery = selected ? deliveryChargeFor(selected) : undefined;
 
@@ -130,16 +160,23 @@ function CheckoutForm({
     onHold(lines);
     let orderId: string;
     try {
-      orderId = (await createOrder({
+      orderId = (
+        await createOrder({
           shippingAddressId: selected._id,
           paymentMethod: method,
           ...(coupon && { couponCode: coupon.code }),
-        }).unwrap())._id;
+        }).unwrap()
+      )._id;
     } catch (problem) {
       popup?.close();
       onHold(null);
       setLeaving(false);
-      setFailure(apiErrorMessage(problem, "Couldn't place your order. Please try again."));
+      setFailure(
+        apiErrorMessage(
+          problem,
+          "Couldn't place your order. Please try again.",
+        ),
+      );
       return;
     }
     if (method === "cod") {
@@ -158,7 +195,10 @@ function CheckoutForm({
       popup?.close();
       // The order is placed; say why SSLCommerz didn't open, and it can be paid from its page.
       setLeaving(false);
-      setUnpaid({ orderId, reason: apiErrorMessage(problem, copy.unpaidFallback) });
+      setUnpaid({
+        orderId,
+        reason: apiErrorMessage(problem, copy.unpaidFallback),
+      });
     }
   };
 
@@ -166,8 +206,14 @@ function CheckoutForm({
   if (shownOrder) {
     return (
       <div className="mt-6 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <section aria-labelledby="checkout-paying" className="min-w-0 rounded-card border border-line bg-surface p-5">
-          <h2 id="checkout-paying" className="flex items-center gap-2 font-sans font-bold text-ink">
+        <section
+          aria-labelledby="checkout-paying"
+          className="min-w-0 rounded-card border border-line bg-surface p-5"
+        >
+          <h2
+            id="checkout-paying"
+            className="flex items-center gap-2 font-sans font-bold text-ink"
+          >
             <CreditCard className="size-5 text-tertiary" aria-hidden />
             {unpaid ? copy.unpaidHeading : copy.payingHeading}
           </h2>
@@ -206,7 +252,15 @@ function CheckoutForm({
           lines={lines}
           delivery={delivery}
           discount={coupon}
-          action={unpaid ? false : <p className="mt-5 text-sm text-ink-muted">{copy.methods.sslcommerz.placing}</p>}
+          action={
+            unpaid ? (
+              false
+            ) : (
+              <p className="mt-5 text-sm text-ink-muted">
+                {copy.methods.sslcommerz.placing}
+              </p>
+            )
+          }
         />
       </div>
     );
@@ -215,7 +269,10 @@ function CheckoutForm({
   return (
     <div className="mt-6 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <div className="min-w-0 space-y-6">
-        <section aria-labelledby="checkout-address" className="rounded-card border border-line bg-surface p-5">
+        <section
+          aria-labelledby="checkout-address"
+          className="rounded-card border border-line bg-surface p-5"
+        >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 id="checkout-address" className="font-sans font-bold text-ink">
               {copy.addressHeading}
@@ -233,7 +290,11 @@ function CheckoutForm({
           </div>
 
           {addresses.length > 0 && (
-            <div role="radiogroup" aria-labelledby="checkout-address" className="mt-4 grid gap-3 sm:grid-cols-2">
+            <div
+              role="radiogroup"
+              aria-labelledby="checkout-address"
+              className="mt-4 grid gap-3 sm:grid-cols-2"
+            >
               {addresses.map((address) => {
                 const current = address._id === selected?._id;
                 return (
@@ -241,7 +302,9 @@ function CheckoutForm({
                     key={address._id}
                     className={cn(
                       "flex cursor-pointer gap-3 rounded-control border p-4 transition-colors",
-                      current ? "border-tertiary bg-tertiary-soft" : "border-line hover:border-line-strong",
+                      current
+                        ? "border-tertiary bg-tertiary-soft"
+                        : "border-line hover:border-line-strong",
                     )}
                   >
                     <input
@@ -257,14 +320,24 @@ function CheckoutForm({
                         <span className="rounded-control bg-surface-muted px-1.5 py-0.5 text-xs text-ink-muted">
                           {ADDRESS_LABEL_NAME[address.label]}
                         </span>
-                        {address.isDefault && <span className="text-xs text-tertiary">{copy.default}</span>}
+                        {address.isDefault && (
+                          <span className="text-xs text-tertiary">
+                            {copy.default}
+                          </span>
+                        )}
                       </span>
                       <span className="mt-1 block text-ink-muted">
-                        {address.address}, {address.city} {address.postalCode}, {address.country}
+                        {address.address}, {address.city} {address.postalCode},{" "}
+                        {address.country}
                       </span>
-                      <span className="block text-ink-muted">{address.phone}</span>
+                      <span className="block text-ink-muted">
+                        {address.phone}
+                      </span>
                       <span className="mt-1 block font-medium text-ink tabular-nums">
-                        {copy.deliveryTo.replace("{price}", formatPrice(deliveryChargeFor(address)))}
+                        {copy.deliveryTo.replace(
+                          "{price}",
+                          formatPrice(deliveryChargeFor(address)),
+                        )}
                       </span>
                     </span>
                   </label>
@@ -274,7 +347,11 @@ function CheckoutForm({
           )}
 
           {adding && (
-            <div className={cn(addresses.length > 0 && "mt-5 border-t border-line pt-5")}>
+            <div
+              className={cn(
+                addresses.length > 0 && "mt-5 border-t border-line pt-5",
+              )}
+            >
               {addresses.length === 0 && (
                 <p className="mt-2 mb-4 flex items-center gap-2 text-sm text-ink-muted">
                   <MapPin className="size-4" aria-hidden />
@@ -287,17 +364,26 @@ function CheckoutForm({
                   setChosen(saved._id);
                   setAdding(false);
                 }}
-                onCancel={addresses.length > 0 ? () => setAdding(false) : undefined}
+                onCancel={
+                  addresses.length > 0 ? () => setAdding(false) : undefined
+                }
               />
             </div>
           )}
         </section>
 
-        <section aria-labelledby="checkout-payment" className="rounded-card border border-line bg-surface p-5">
+        <section
+          aria-labelledby="checkout-payment"
+          className="rounded-card border border-line bg-surface p-5"
+        >
           <h2 id="checkout-payment" className="font-sans font-bold text-ink">
             {copy.paymentHeading}
           </h2>
-          <div role="radiogroup" aria-labelledby="checkout-payment" className="mt-4 grid gap-3 sm:grid-cols-2">
+          <div
+            role="radiogroup"
+            aria-labelledby="checkout-payment"
+            className="mt-4 grid gap-3 sm:grid-cols-2"
+          >
             {CHECKOUT_METHODS.map((each) => {
               const current = each === method;
               const Icon = each === "cod" ? Banknote : CreditCard;
@@ -306,7 +392,9 @@ function CheckoutForm({
                   key={each}
                   className={cn(
                     "flex cursor-pointer gap-3 rounded-control border p-4 transition-colors",
-                    current ? "border-tertiary bg-tertiary-soft" : "border-line hover:border-line-strong",
+                    current
+                      ? "border-tertiary bg-tertiary-soft"
+                      : "border-line hover:border-line-strong",
                   )}
                 >
                   <input
@@ -321,7 +409,9 @@ function CheckoutForm({
                       <Icon className="size-4 text-ink-muted" aria-hidden />
                       {copy.methods[each].label}
                     </span>
-                    <span className="mt-1 block text-ink-muted">{copy.methods[each].note}</span>
+                    <span className="mt-1 block text-ink-muted">
+                      {copy.methods[each].note}
+                    </span>
                   </span>
                 </label>
               );
@@ -335,7 +425,11 @@ function CheckoutForm({
           lines={lines}
           delivery={delivery}
           discount={coupon}
-          coupon={COUPONS_AT_CHECKOUT && <CouponBox lines={lines} applied={coupon} onApplied={setCoupon} />}
+          coupon={
+            COUPONS_AT_CHECKOUT && (
+              <CouponBox lines={lines} applied={coupon} onApplied={setCoupon} />
+            )
+          }
           action={
             <button
               type="button"
@@ -343,12 +437,20 @@ function CheckoutForm({
               disabled={!selected || adding || leaving}
               className="mt-5 w-full rounded-control bg-tertiary px-6 py-3.5 font-bold text-tertiary-contrast transition-colors hover:bg-tertiary-hover disabled:pointer-events-none disabled:opacity-50"
             >
-              {leaving ? copy.methods[method].placing : copy.methods[method].place}
+              {leaving
+                ? copy.methods[method].placing
+                : copy.methods[method].place}
             </button>
           }
         />
-        <AgreementDialog ref={agreementDialog} onConfirm={place} confirmLabel={copy.methods[method].place} />
-        {!selected && !adding && <p className="mt-3 text-sm text-ink-muted">{copy.needAddress}</p>}
+        <AgreementDialog
+          ref={agreementDialog}
+          onConfirm={place}
+          confirmLabel={copy.methods[method].place}
+        />
+        {!selected && !adding && (
+          <p className="mt-3 text-sm text-ink-muted">{copy.needAddress}</p>
+        )}
         {failure && (
           <p role="alert" className="mt-3 text-sm font-medium text-danger">
             {failure}
@@ -358,4 +460,3 @@ function CheckoutForm({
     </div>
   );
 }
-

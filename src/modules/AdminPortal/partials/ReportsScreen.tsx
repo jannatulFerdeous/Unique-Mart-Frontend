@@ -4,6 +4,7 @@ import { useState } from "react";
 import { apiErrorMessage } from "@/redux/api/errors";
 import { selectNotice, showNotice } from "@/redux/features/notice/noticeSlice";
 import {
+  REPORT_LIST_POLL_MS,
   REPORT_STATUSES,
   useDeleteReportMutation,
   useGetAllReportsQuery,
@@ -18,22 +19,30 @@ import { ConfirmAction } from "../components/ConfirmAction";
 import { FilterSelect, Select } from "../components/Field";
 import { NoticeLine, SearchBox } from "../components/ListControls";
 import { EmptyState, Panel, ScreenHeader } from "../components/Panel";
+import { ReportThread } from "../components/ReportThread";
 import { StatusPill } from "../components/StatusPill";
 import { REPORT_STATUS_META } from "../config/feedback";
 import { blurbFor } from "./AdminSidebar";
 
-// Open requests first; that's what the default view shows.
-const OPEN: ReportStatus[] = ["pending", "in_progress"];
+// Open requests first; that's what the default view shows. A resolved one the
+// customer has written on again needs an answer, so it counts too.
+const isOpen = (report: Report) =>
+  report.status === "pending" ||
+  report.status === "in_progress" ||
+  (report.status === "resolved" && report.lastMessageFrom === "customer");
 
 export function ReportsScreen() {
   const notice = useAppSelector(selectNotice("reports"));
-  const { data: reports = [], isLoading, isError, error, refetch } = useGetAllReportsQuery();
+  const { data: reports = [], isLoading, isError, error, refetch } = useGetAllReportsQuery(undefined, {
+    pollingInterval: REPORT_LIST_POLL_MS,
+    skipPollingIfUnfocused: true,
+  });
   const [status, setStatus] = useState<ReportStatus | "open" | "">("open");
   const [search, setSearch] = useState("");
 
   const term = search.trim().toLowerCase();
   const shown = reports.filter((report) => {
-    const inStatus = status === "" || (status === "open" ? OPEN.includes(report.status) : report.status === status);
+    const inStatus = status === "" || (status === "open" ? isOpen(report) : report.status === status);
     const person = sender(report);
     return inStatus && (!term || [report.title, report.description, person?.name, person?.email].join(" ").toLowerCase().includes(term));
   });
@@ -107,6 +116,7 @@ function ReportRow({ report }: { report: Report }) {
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <p className="font-medium text-ink">{report.title}</p>
           <StatusPill label={meta.label} tone={meta.tone} />
+          {report.lastMessageFrom === "customer" && report.status !== "closed" && <StatusPill label="Customer replied" tone="warning" />}
         </div>
         <p className="mt-0.5 text-sm text-ink-muted">
           {person ? (
@@ -125,6 +135,7 @@ function ReportRow({ report }: { report: Report }) {
           </time>
         </p>
         <p className="mt-2 text-sm whitespace-pre-line text-ink">{report.description}</p>
+        <ReportThread report={report} side="staff" />
       </div>
 
       <div className="flex shrink-0 flex-wrap items-center gap-1.5">
