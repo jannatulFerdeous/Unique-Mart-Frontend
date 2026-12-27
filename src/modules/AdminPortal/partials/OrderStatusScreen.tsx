@@ -11,7 +11,7 @@ import {
   useUpdateOrderStatusMutation,
 } from "@/redux/features/order/orderApi";
 import { ORDER_STATUSES, type OrderStatus, type StaffOrder } from "@/redux/features/order/order.types";
-import { useGetRefundsQuery } from "@/redux/features/payment/paymentApi";
+import { useCheckPaymentMutation, useGetRefundsQuery } from "@/redux/features/payment/paymentApi";
 import type { PaymentRefunds, PaymentStatus } from "@/redux/features/payment/payment.types";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { formatDate, formatDateTime, formatMoneyExact } from "@/shared/libs/admin/format";
@@ -36,6 +36,7 @@ import {
   findOrderId,
   orderNumber,
   paymentMetaFor,
+  paymentWarnings,
   paymentMethodLabel,
   statusBlockedBy,
 } from "../config/orders";
@@ -314,6 +315,7 @@ function ManageOrder({ orderId }: { orderId: string }) {
           }
         >
           <StatusPill label={paymentMeta.label} tone={paymentMeta.tone} />
+          {payment.data && <PaymentAlerts orderId={orderId} payment={payment.data} orderStatus={current} />}
           {payment.data ? (
             <PaymentDetailsList payment={payment.data} />
           ) : (
@@ -393,6 +395,62 @@ function ManageOrder({ orderId }: { orderId: string }) {
 
 // Everything known about how the order is (being) paid. SSLCommerz's details
 // arrive once it verifies a payment.
+function PaymentAlerts({
+  orderId,
+  payment,
+  orderStatus,
+}: {
+  orderId: string;
+  payment: PaymentRefunds;
+  orderStatus: OrderStatus;
+}) {
+  const [check, { isLoading }] = useCheckPaymentMutation();
+  const [result, setResult] = useState<{ tone: "good" | "danger"; text: string } | null>(null);
+  const warnings = paymentWarnings(payment, orderStatus);
+  const pending = payment.paymentMethod === "sslcommerz" && payment.paymentStatus === "pending";
+
+  const ask = async () => {
+    setResult(null);
+    try {
+      const { paymentStatus } = await check(orderId).unwrap();
+      setResult({
+        tone: "good",
+        text:
+          paymentStatus === "pending"
+            ? "SSLCommerz has no final result yet. If the customer just left the payment page, try again in 15 minutes."
+            : "Updated from SSLCommerz.",
+      });
+    } catch (problem) {
+      setResult({ tone: "danger", text: apiErrorMessage(problem) });
+    }
+  };
+
+  if (!warnings.length && !pending) return null;
+
+  return (
+    <div className="mt-3 flex flex-col gap-2">
+      {warnings.map((warning) => (
+        <p key={warning} role="alert" className="rounded-control bg-critical-soft px-3 py-2 text-sm font-medium text-ink">
+          {warning}
+        </p>
+      ))}
+      {pending && (
+        <div className="flex flex-wrap items-center gap-2">
+          <Button size="sm" onClick={ask} disabled={isLoading}>
+            {isLoading ? "Checking…" : "Check with SSLCommerz"}
+          </Button>
+          {result && (
+            <p role="status" className={cn("text-sm", result.tone === "danger" ? "text-danger" : "text-ink-muted")}>
+              {result.text}
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+
 function PaymentDetailsList({ payment }: { payment: PaymentRefunds }) {
   const rows: [string, string | undefined][] = [
     ["Method", paymentMethodLabel(payment.paymentMethod, payment)],

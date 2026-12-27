@@ -30,6 +30,7 @@ import {
   REFUNDS_HREF,
   orderNumber,
   paymentMetaFor,
+  paymentWarnings,
   paymentMethodLabel,
 } from "../config/orders";
 import { blurbFor } from "./AdminSidebar";
@@ -153,6 +154,8 @@ export function PaymentsScreen() {
                     const orderId = paymentOrderId(payment);
                     const customer = customerOf(payment);
                     const meta = paymentMetaFor(payment.paymentStatus, payment.paymentMethod);
+                    const order = payment.orderId && typeof payment.orderId === "object" ? payment.orderId : null;
+                    const warnings = paymentWarnings(payment, order?.orderStatus);
                     return (
                       <Tr key={payment._id}>
                         <Td className="font-medium whitespace-nowrap text-ink">
@@ -183,6 +186,12 @@ export function PaymentsScreen() {
                         </TdNum>
                         <Td>
                           <StatusPill label={meta.label} tone={meta.tone} />
+                          {warnings.length > 0 && (
+                            <span title={warnings.join(" ")} className="mt-1 block">
+                              <StatusPill label="Needs attention" tone="critical" />
+                              <span className="sr-only">{warnings.join(" ")}</span>
+                            </span>
+                          )}
                         </Td>
                         <Td className="whitespace-nowrap text-ink-muted">
                           {payment.paidAt ? (

@@ -82,6 +82,29 @@ export const paymentMetaFor = (status: PaymentStatus | null, method: PaymentMeth
     ? { label: "Pay on delivery", tone: "warning" as Tone }
     : PAYMENT_STATUS_META[status ?? "none"];
 
+// What staff must act on for a payment, most urgent first.
+export const paymentWarnings = (
+  payment: PaymentDetails & { paymentStatus: PaymentStatus },
+  orderStatus?: OrderStatus,
+): string[] => {
+  const warnings: string[] = [];
+  const holdsMoney = payment.paymentStatus === "paid" || payment.paymentStatus === "partially_refunded";
+  if (orderStatus === "cancelled" && holdsMoney) {
+    warnings.push("Paid after the order was cancelled. Refund the customer.");
+  }
+  for (const extra of payment.duplicatePayments ?? []) {
+    warnings.push(
+      `Paid twice: Tk ${extra.amountBdt} more by transaction ${extra.transactionId}. Refund it from the SSLCommerz panel.`,
+    );
+  }
+  if (payment.riskLevel === "1") {
+    warnings.push(
+      `SSLCommerz flagged this payment as risky${payment.riskTitle ? ` (${payment.riskTitle})` : ""}. Check it before delivering.`,
+    );
+  }
+  return warnings;
+};
+
 // What a pending order is waiting for.
 export const orderBlurbFor = (status: OrderStatus, method: PaymentMethod | null) =>
   status === "pending" && method === "cod"
@@ -103,7 +126,6 @@ export const statusBlockedBy = (
 ): string | null => {
   const cod = method === "cod";
   if (next === "confirmed" && payment !== "paid" && !cod) return "Only paid orders can be confirmed.";
-  if (next === "cancelled" && payment === "pending" && !cod) return "A payment is in progress. Wait for its result.";
   if (next === "cancelled" && (payment === "paid" || payment === "partially_refunded")) return "Refund the payment in full first.";
   return null;
 };

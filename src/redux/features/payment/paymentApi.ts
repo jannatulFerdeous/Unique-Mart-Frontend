@@ -73,6 +73,16 @@ export const paymentApi = baseApi.injectEndpoints({
       invalidatesTags: (_result, _error, { orderId }) => [{ type: TAG.payment, id: orderId }],
     }),
 
+    // Staff: asks SSLCommerz how a pending payment went, and records it.
+    checkPayment: build.mutation<{ paymentStatus?: string }, string>({
+      query: (orderId) => ({ url: `/payments/orders/${orderId}/check`, method: "POST" }),
+      transformResponse: (response: ApiResponse<{ paymentStatus?: string }>) => response.data,
+      invalidatesTags: (_result, _error, orderId) => [
+        { type: TAG.payment, id: orderId },
+        { type: TAG.payment, id: "LIST" },
+      ],
+    }),
+
     // A GET, but the backend records what SSLCommerz says, so it's a mutation.
     checkRefundStatus: build.mutation<Refund, RefundArgs>({
       query: ({ orderId, refundTransId }) => `/payments/orders/${orderId}/refunds/${refundTransId}/status`,
@@ -90,4 +100,5 @@ export const {
   useCreateRefundMutation,
   useRetryRefundMutation,
   useCheckRefundStatusMutation,
+  useCheckPaymentMutation,
 } = paymentApi;

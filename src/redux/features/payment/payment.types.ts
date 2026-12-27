@@ -21,6 +21,18 @@ export type PaymentDetails = {
   cardNumber?: string; // masked, e.g. "418117XXXXXX6675"
   cardIssuerCountry?: string;
   gatewayTranDate?: string;
+  // SSLCommerz's fraud flag: "1" means check before delivering.
+  riskLevel?: string;
+  riskTitle?: string;
+  // Paid again after the order was already paid: send that money back.
+  duplicatePayments?: DuplicatePayment[];
+};
+
+export type DuplicatePayment = {
+  transactionId: string;
+  bankTransactionId?: string;
+  amountBdt: number;
+  detectedAt: string;
 };
 
 // What GET /payments/orders/:orderId/status answers. Amounts are in BDT.
