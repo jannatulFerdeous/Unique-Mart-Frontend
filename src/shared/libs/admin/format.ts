@@ -38,7 +38,6 @@ export const formatMoney = (amount: number): string =>
 
 const exact = new Intl.NumberFormat("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-// To the paisa, for refunds and payments where partial amounts matter.
 export const formatMoneyExact = (amount: number): string =>
   `${amount < 0 ? "-" : ""}Tk ${exact.format(Math.abs(amount))}`;
 

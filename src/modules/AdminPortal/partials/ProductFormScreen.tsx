@@ -47,10 +47,8 @@ import {
   checkImageFile,
 } from "../config/catalog";
 
-// "Add every combination" stops short of flooding the table.
 const MAX_COMBINATIONS = 60;
 
-// `slug` given → edit that product; no `slug` → add a new one.
 export function ProductFormScreen({ slug }: { slug?: string }) {
   const dispatch = useAppDispatch();
   const editing = slug !== undefined;
@@ -58,7 +56,6 @@ export function ProductFormScreen({ slug }: { slug?: string }) {
     skip: !editing,
   });
 
-  // Opening a form starts a fresh visit; drop any old list message.
   useEffect(() => {
     dispatch(clearNotice());
   }, [dispatch]);
@@ -98,9 +95,6 @@ export function ProductFormScreen({ slug }: { slug?: string }) {
     </>
   );
 }
-
-// ---------------------------------------------------------------------------
-// Form state: everything as the inputs hold it, converted on submit.
 
 type VariantRow = {
   key: number;
@@ -162,7 +156,6 @@ const skuPart = (text: string, length = 12) => text.replace(/[^a-z0-9]/gi, "").s
 
 const suggestSku = (name: string, parts: string[]) =>
   [skuPart(name, 6), ...parts.map((part) => skuPart(part))].filter(Boolean).join("-");
-// Converts the attribute drafts that have a known definition; the rest are dropped.
 const specValues = (specs: Record<string, Draft>, byId: Map<string, Attribute>) => {
   const values: ProductAttribute[] = [];
   const errors: Record<string, string> = {};
@@ -198,7 +191,6 @@ const variantValues = (rows: VariantRow[], ids: string[], byId: Map<string, Attr
     const discount = toNumber(row.discount || "0");
     const stock = toNumber(row.stock);
 
-    // No SKU: the backend makes one.
     if (sku && skus.has(sku)) error ??= `${label}: SKU ${sku} is used twice.`;
     if (!isMoney(price)) error ??= `${label}: enter a price of 0 or more.`;
     if (!isMoney(discount)) error ??= `${label}: enter a discount of 0 or more.`;
@@ -217,7 +209,6 @@ const variantValues = (rows: VariantRow[], ids: string[], byId: Map<string, Attr
   return { variants, error };
 };
 
-// The shop lists a variant product at its cheapest variant, with all its stock.
 const listingFrom = (variants: VariantFields[]) => {
   const priced = variants.filter((each) => isMoney(each.price) && isMoney(each.discount));
   const cheapest = priced.reduce<VariantFields | null>(
@@ -255,7 +246,6 @@ function usePickedFiles() {
   return [picked, add, remove] as const;
 }
 
-// The plain fields; `sku`, price and stock are only used for a single-version product.
 type Base = Omit<ProductFields, "attributes" | "hasVariants" | "variants" | "sku"> & { sku: string };
 
 type Errors = Partial<
@@ -276,8 +266,6 @@ type Errors = Partial<
     string
   >
 > & { spec?: Record<string, string> };
-
-// ---------------------------------------------------------------------------
 
 function ProductForm({ product }: { product?: Product }) {
   const router = useRouter();
@@ -307,9 +295,7 @@ function ProductForm({ product }: { product?: Product }) {
   const [isUpcoming, setIsUpcoming] = useState(product?.isUpcoming ?? false);
   const [status, setStatus] = useState<CatalogStatus>(product?.status ?? "active");
   const [photos, addPhotos, removePhoto] = usePickedFiles();
-  // The product's current photos that stay; new picks go after them.
   const [kept, setKept] = useState(() => product?.images ?? []);
-  // Colour option value → its photos' keys (publicId or url; a blob url for a new pick).
   const [colorPhotos, setColorPhotos] = useState<Record<string, string[]>>(() =>
     Object.fromEntries((product?.colorImages ?? []).map((each) => [each.value, each.images])),
   );
@@ -318,7 +304,6 @@ function ProductForm({ product }: { product?: Product }) {
   const saving = creating || updating || uploading;
 
   const brands = useGetBrandsQuery({ status: "active" });
-  // A product may point at a brand that's gone; that counts as none chosen.
   const brandKnown = (brands.data?.items ?? []).some((each) => each._id === brandId);
   const mainCategories = useGetMainCategoriesQuery({ status: "active" });
   const categories = useGetCategoriesQuery({ status: "active" });
@@ -338,7 +323,6 @@ function ProductForm({ product }: { product?: Product }) {
     [subCategories.data, categoryId],
   );
 
-  // Only attributes of the chosen main category can be filled in.
   const applicable = useMemo(() => (mainCategoryId ? (attributes.data?.items ?? []) : []), [attributes.data, mainCategoryId]);
   const byId = useMemo(() => new Map(applicable.map((each) => [each._id, each])), [applicable]);
 
@@ -353,7 +337,6 @@ function ProductForm({ product }: { product?: Product }) {
     return [...buckets.values()].sort((a, b) => a.name.localeCompare(b.name));
   }, [applicable, groups.data]);
 
-  // Variants differ by pick-one attributes (plus any other kind a saved product already uses).
   const variantChoices = applicable.filter(
     (each) => each.type === "select" || initial.variantAttributeIds.includes(each._id),
   );
@@ -367,7 +350,6 @@ function ProductForm({ product }: { product?: Product }) {
   const built = variantValues(variants, variantAttributeIds, byId);
   const listing = listingFrom(built.variants);
 
-  // Picking a colour in the shop shows the photos chosen for it here.
   const colorAttribute = !hasVariants
     ? undefined
     : variantColumns.find((each) => each.type === "select" && /colou?r/i.test(each.name));
@@ -394,7 +376,6 @@ function ProductForm({ product }: { product?: Product }) {
     setMainCategoryId(id);
     setCategoryId("");
     setSubCategoryId("");
-    // Specs and variant options belong to the main category; start them over.
     setSpecs({});
     setVariantAttributeIds([]);
     setVariants((rows) => rows.map((row) => ({ ...row, values: {} })));
@@ -440,9 +421,6 @@ function ProductForm({ product }: { product?: Product }) {
     if (!problem) addPhotos(files);
   };
 
-  // Everything the form says, in the validator's shape. A variant product
-  // has no SKU of its own and takes its price and stock from the variants.
-  // A single-version product sent without a SKU gets one from the backend.
   const collect = (drafts: Drafts, base: Base) => {
     const spec = specValues(drafts.specs, byId);
     const variant = variantValues(drafts.variants, drafts.variantAttributeIds, byId);
@@ -529,7 +507,6 @@ function ProductForm({ product }: { product?: Product }) {
         for (const key of Object.keys(fields) as (keyof ProductFields)[]) {
           if (JSON.stringify(fields[key]) !== JSON.stringify(before[key])) Object.assign(changes, { [key]: fields[key] });
         }
-        // Keep what the backend checks together, together.
         if ("price" in changes || "discount" in changes) Object.assign(changes, { price: fields.price, discount: fields.discount });
         if ("hasVariants" in changes || "variants" in changes) {
           Object.assign(changes, { hasVariants: fields.hasVariants, variants: fields.variants });
@@ -541,7 +518,6 @@ function ProductForm({ product }: { product?: Product }) {
         saved = await create(fields).unwrap();
       }
 
-      // Which current photos stay, by publicId (or url when there's none).
       const keptIds = kept.map((each) => each.publicId ?? each.url);
       const photosChanged =
         photos.length > 0 ||
@@ -567,8 +543,6 @@ function ProductForm({ product }: { product?: Product }) {
         }
       }
 
-      // Colour photos go last: a new photo only has an id once it's uploaded,
-      // and it lands after the kept ones in the order it was picked.
       const ids = new Map([
         ...kept.map((each, index) => [each.publicId ?? each.url, saved.images[index]] as const),
         ...photos.map((each, index) => [each.url, saved.images[kept.length + index]] as const),
@@ -615,7 +589,6 @@ function ProductForm({ product }: { product?: Product }) {
             <Field label="Product name" hint="The shop's web address for it is made from the name." error={errors.name}>
               <Input value={name} onChange={(event) => setName(event.target.value)} placeholder="iPhone 17 Pro Max" />
             </Field>
-            {/* Not a <Field>: its <label> would pass clicks on to the toolbar buttons. */}
             <div>
               <span id="product-description-label" className="mb-1.5 block text-sm font-medium text-ink">
                 Description
@@ -835,7 +808,6 @@ function ProductForm({ product }: { product?: Product }) {
                 ...photos.map((each) => ({ key: each.url, url: each.url, drop: () => removePhoto(each.url) })),
               ].map((photo, index) => (
                 <li key={photo.key} className="relative aspect-square overflow-hidden rounded-control border border-line bg-surface">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={photo.url} alt="" className="h-full w-full object-contain" />
                   {index === 0 && (
                     <span className="absolute top-1 left-1 rounded-control bg-inverse px-1.5 py-0.5 text-[10px] font-medium text-ink-inverse">
@@ -870,7 +842,6 @@ function ProductForm({ product }: { product?: Product }) {
                   multiple
                   onChange={(event) => {
                     pickPhotos(event.target.files);
-                    // Lets the same file be picked again after removing it.
                     event.target.value = "";
                   }}
                   className="block w-full text-sm text-ink-muted file:mr-3 file:cursor-pointer file:rounded-control file:border file:border-line-strong file:bg-surface file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-ink hover:file:bg-surface-muted"
@@ -913,7 +884,6 @@ function ProductForm({ product }: { product?: Product }) {
                                 on ? "border-tertiary" : "border-line opacity-60 hover:border-line-strong hover:opacity-100",
                               )}
                             >
-                              {/* eslint-disable-next-line @next/next/no-img-element */}
                               <img src={photo.url} alt="" className="h-full w-full object-contain" />
                               {on && (
                                 <span className="absolute top-0.5 right-0.5 grid size-4 place-items-center rounded-full bg-tertiary text-[10px] font-medium text-tertiary-contrast tabular-nums">

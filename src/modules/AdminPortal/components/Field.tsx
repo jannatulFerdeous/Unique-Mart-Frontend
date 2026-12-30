@@ -39,7 +39,6 @@ export function Textarea({ className, ...rest }: ComponentProps<"textarea">) {
   return <textarea className={cn(control, "min-h-24 resize-y", className)} {...rest} />;
 }
 
-// A dropdown in the dashboard's own style (see Dropdown), used like <select>.
 export function Select({
   className,
   children,
@@ -69,7 +68,6 @@ export function Select({
   );
 }
 
-// A list filter: its label beside a compact dropdown.
 export function FilterSelect({
   label,
   className,

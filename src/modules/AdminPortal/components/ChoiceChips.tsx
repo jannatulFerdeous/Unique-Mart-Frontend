@@ -1,7 +1,6 @@
 import { Check } from "lucide-react";
 import { cn } from "@/shared/utils/cn";
 
-// A set of checkboxes drawn as chips, for "pick any of these" fields.
 export function ChoiceChips({
   legend,
   options,

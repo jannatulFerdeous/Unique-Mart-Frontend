@@ -42,7 +42,6 @@ export function WishlistRow({ entry }: { entry: WishlistEntry }) {
       </button>
     );
 
-  // Deleted, switched off by the admin, or the saved variant was removed.
   if (!product || product.status !== "active" || (product.hasVariants && !variant)) {
     return (
       <li className="flex flex-wrap items-center justify-between gap-3 border-b border-line py-5 last:border-0">
@@ -62,7 +61,6 @@ export function WishlistRow({ entry }: { entry: WishlistEntry }) {
   const options = Object.entries(variant ? variantChoices(variant) : {});
   const available = priced.stock > 0;
 
-  // Moves the saved version straight into the basket and off the wishlist.
   const moveToCart = () =>
     act(async () => {
       await addToCart({ productId: product._id, variantId, quantity: 1 }).unwrap();
@@ -104,7 +102,6 @@ export function WishlistRow({ entry }: { entry: WishlistEntry }) {
         )}
       </p>
 
-      {/* Used items aren't sold online: their page has the call/WhatsApp options. */}
       {isUsedProduct(product.name) ? (
         <Link
           href={href}

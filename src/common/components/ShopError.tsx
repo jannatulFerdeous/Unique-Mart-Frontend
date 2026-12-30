@@ -5,7 +5,6 @@ import Link from "next/link";
 import { UnpluggedArt } from "./ErrorArt";
 import { ErrorScreen, error_copy, primaryButton, secondaryButton } from "./ErrorScreen";
 
-// What a shop page shows when it fails to render (the 500 page).
 export function ShopError({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {
   useEffect(() => {
     console.error(error);

@@ -19,8 +19,6 @@ import { StatTile } from "../components/StatTile";
 import { couponWindow } from "../config/coupons";
 import { blurbFor } from "./AdminSidebar";
 
-// The backend caps a list's reported total at the page size, so counts come
-// from fetching everything in one page and counting it here.
 const ALL = 1000;
 const LATEST = 5;
 
@@ -36,7 +34,6 @@ export function Dashboard() {
   const pendingReviews = (reviews.data ?? []).filter((review) => review.status === "pending");
   const openReports = (reports.data ?? []).filter((report) => report.status === "pending" || report.status === "in_progress");
 
-  // A figure, or a dash while it loads or if its list failed.
   const count = (query: { isSuccess: boolean }, value: number) => (query.isSuccess ? formatCount(value) : "—");
   const failed = [products, users, reviews, reports, subscribers, coupons].find((query) => query.isError);
 

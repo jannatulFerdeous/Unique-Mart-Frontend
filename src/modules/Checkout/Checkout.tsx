@@ -4,7 +4,6 @@ import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Banknote, CreditCard, MapPin, Plus } from "lucide-react";
-// Only the form, not the whole dashboard module.
 import {
   AddressForm,
   ADDRESS_LABEL_NAME,
@@ -36,8 +35,6 @@ export function Checkout() {
   const { signedIn, goSignIn } = useSignInFirst();
   const cart = useCart();
   const addresses = useGetAddressesQuery(undefined, { skip: !signedIn });
-  // The basket as it was when the order went in. The backend empties the cart,
-  // but the page stays here until it moves on to SSLCommerz or the order.
   const [held, setHeld] = useState<CartLine[] | null>(null);
   const lines = held ?? cart.lines;
 
@@ -112,9 +109,7 @@ function CheckoutForm({
   const [coupon, setCoupon] = useState<AppliedCoupon | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const [leaving, setLeaving] = useState(false);
-  // The policy agreement: starts unticked and the shopper must tick it (SSLCommerz rule).
   const [agreed, setAgreed] = useState(false);
-  // An order that went in but whose payment couldn't be started.
   const [unpaid, setUnpaid] = useState<{
     orderId: string;
     reason: string;
@@ -122,16 +117,12 @@ function CheckoutForm({
   const [createOrder] = useCreateOrderMutation();
   const [createPayment] = useCreatePaymentMutation();
 
-  // The pick, else the default address, else the first one.
   const selected =
     addresses.find((each) => each._id === chosen) ??
     addresses.find((each) => each.isDefault) ??
     addresses[0];
-  // Set by the address's district; unknown until there is one.
   const delivery = selected ? deliveryChargeFor(selected) : undefined;
 
-  // Places the order (the backend empties the cart). Cash on delivery goes
-  // straight to the order; full payment sends this tab to SSLCommerz.
   const place = async () => {
     if (!selected || !agreed) return;
     setFailure(null);
@@ -163,10 +154,8 @@ function CheckoutForm({
     }
     try {
       const { checkoutUrl } = await createPayment({ orderId }).unwrap();
-      // SSLCommerz sends the shopper back to /payment/result, which shows the order.
       window.location.assign(checkoutUrl);
     } catch (problem) {
-      // The order is placed; say why SSLCommerz didn't open, and it can be paid from its page.
       setLeaving(false);
       setUnpaid({
         orderId,
@@ -437,7 +426,6 @@ function CheckoutForm({
   );
 }
 
-// Opens in a new tab so the checkout (address, coupon, tick) isn't lost.
 function PolicyLink({ href, children }: { href: string; children: ReactNode }) {
   return (
     <Link

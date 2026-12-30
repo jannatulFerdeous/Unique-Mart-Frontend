@@ -33,9 +33,6 @@ import { StatusSwitch } from "../components/StatusSwitch";
 import { Table, TableScroll, Td, Th, Tr } from "../components/Table";
 import { CATALOG_COPY } from "../config/catalog";
 
-// One list for whichever kind this screen shows, plus the active items of the
-// level above it (to warn when there's nothing to file under). All hooks run;
-// the unused ones are skipped so only the needed requests go out.
 export function useCatalogList(kind: CatalogKind, status: CatalogStatus) {
   const parentKind = CATALOG_COPY[kind].parent?.kind;
 
@@ -57,7 +54,6 @@ export function useCatalogList(kind: CatalogKind, status: CatalogStatus) {
   };
 }
 
-// One save for whichever kind is being edited.
 export function useCatalogSave(kind: CatalogKind) {
   const [saveMainCategory, mainCategorySave] = useSaveMainCategoryMutation();
   const [saveBrand, brandSave] = useSaveBrandMutation();
@@ -206,7 +202,6 @@ export function CatalogScreen({ kind }: { kind: CatalogKind }) {
   );
 }
 
-// Lists come back with the parent populated; fall back to the active list.
 const parentName = (item: CatalogItem, parents: { _id: string; name: string }[]) => {
   const ref = "mainCategoryId" in item ? item.mainCategoryId : "categoryId" in item ? item.categoryId : null;
   if (ref && typeof ref !== "string") return ref.name;
@@ -223,7 +218,6 @@ export function Thumb({ item, className }: { item: CatalogItem; className?: stri
       )}
     >
       {url ? (
-        // eslint-disable-next-line @next/next/no-img-element
         <img src={url} alt="" className="h-full w-full object-contain" />
       ) : (
         initials(item.name) || "?"

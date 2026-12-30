@@ -13,10 +13,8 @@ import type {
   SubCategory,
 } from "./catalog.types";
 
-// Enough for every brand/category a store this size will have, in one page.
 const LIST_LIMIT = 500;
 
-// `logoField` only where the backend stores an upload (main categories, brands).
 const ROUTE: Record<CatalogKind, { url: string; tag: (typeof TAG)[keyof typeof TAG]; logoField?: string }> = {
   mainCategory: { url: "/main-categories", tag: TAG.mainCategory, logoField: "logo" },
   brand: { url: "/brands", tag: TAG.brand, logoField: "logo" },
@@ -24,8 +22,6 @@ const ROUTE: Record<CatalogKind, { url: string; tag: (typeof TAG)[keyof typeof T
   subCategory: { url: "/sub-categories", tag: TAG.subCategory },
 };
 
-// Status is always sent: the brand list filters on `status` even when it's
-// missing, so asking without one isn't a reliable "all".
 const listQuery = (kind: CatalogKind, params: CatalogListParams) => ({
   url: ROUTE[kind].url,
   params: cleanParams({ ...params, limit: LIST_LIMIT, sort: "name" }),
@@ -39,7 +35,6 @@ const saveQuery = (kind: CatalogKind, { id, fields, logo }: SaveCatalogArgs) => 
     : { url: ROUTE[kind].url, method: "POST", body };
 };
 
-// The backend looks single catalog items up by slug.
 const itemQuery = (kind: CatalogKind) => ({
   query: (slug: string) => `${ROUTE[kind].url}/${slug}`,
   transformResponse: <T>(response: ApiResponse<T>) => response.data,
@@ -54,7 +49,6 @@ const listTags = (kind: CatalogKind) => (result?: { items: { _id: string }[] }) 
 const saveTags = (kind: CatalogKind) => (_result: unknown, _error: unknown, { id }: SaveCatalogArgs) => [
   { type: ROUTE[kind].tag, id: "LIST" },
   ...(id ? [{ type: ROUTE[kind].tag, id }] : []),
-  // Product rows show category names; lower levels show their parent's name.
   { type: TAG.product, id: "LIST" },
   ...(kind === "mainCategory" ? [{ type: TAG.category, id: "LIST" }] : []),
   ...(kind === "category" ? [{ type: TAG.subCategory, id: "LIST" }] : []),

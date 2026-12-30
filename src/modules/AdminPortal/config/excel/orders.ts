@@ -51,7 +51,6 @@ const COLUMNS: SheetColumn<OrderRow>[] = [
   },
 ];
 
-// Every order with the chosen status (or all), with its payment.
 export async function downloadOrders(dispatch: AppDispatch, orderStatus?: OrderStatus) {
   const [orders, payments] = await Promise.all([fetchAllOrders(dispatch, orderStatus), fetchAllPayments(dispatch)]);
   const byOrder = new Map(payments.map((payment) => [paymentOrderId(payment), payment]));
@@ -63,14 +62,12 @@ export async function downloadOrders(dispatch: AppDispatch, orderStatus?: OrderS
   );
 }
 
-// "Shipped", "shipped" or "SHIPPED" → "shipped".
 const toStatus = (text: string): OrderStatus | null =>
   ORDER_STATUSES.find((status) => status === text.toLowerCase() || ORDER_STATUS_META[status].label.toLowerCase() === text.toLowerCase()) ??
   null;
 
 const FINAL: OrderStatus[] = ["delivered", "cancelled"];
 
-// Upload: an order (its ID, or its #number) and the status to move it to.
 export const orderImporter = (dispatch: AppDispatch): Importer => ({
   noun: "order statuses",
   help:

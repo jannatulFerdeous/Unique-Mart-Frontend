@@ -11,12 +11,8 @@ import { checkout_data as copy } from "../config/constants";
 
 export type AppliedCoupon = { code: string; amount: number };
 
-// How many coupons show before "Show more".
 const SHOWN = 3;
 
-// Every coupon running now, like a voucher list: each says what it would save
-// on this basket, or what's missing, and applies with one tap. A code can
-// still be typed. The checks run on the server; the order is sent with the code.
 export function CouponBox({
   lines,
   applied,
@@ -29,7 +25,6 @@ export function CouponBox({
   const basket = lines.flatMap((line) =>
     line.productId && !line.missing ? [{ productId: line.productId, total: lineTotal(line) }] : [],
   );
-  // The cart hands over new line objects on every render; refetch only when the basket changes.
   const basketKey = JSON.stringify(basket);
   const [listed, setListed] = useState<{ key: string; coupons: BasketCoupon[] | null } | null>(null);
   const [open, setOpen] = useState(false);
@@ -46,7 +41,6 @@ export function CouponBox({
 
   const loading = listed?.key !== basketKey;
   const coupons = loading ? [] : (listed.coupons ?? []);
-  // Nothing running: no list, and no code would work either.
   if (!loading && listed.coupons?.length === 0) return null;
   const shown = open ? coupons : coupons.slice(0, SHOWN);
 
@@ -152,7 +146,6 @@ function CouponRow({
   );
 }
 
-// "Have a code?": for a code the shopper was given.
 function CodeForm({
   basket,
   onApplied,

@@ -142,8 +142,6 @@
   }
 }
 
-/* HTML from the rich-text editor: product descriptions in the shop, and the
-   editor itself in the admin. Headings sit a step below the section's own h2. */
 @utility rich-text {
   & > * + * {
     margin-block-start: 1em;
@@ -253,8 +251,6 @@
     color: var(--color-ink-inverse);
   }
 
-  /* Task lists. The editor shows real checkboxes; the shop's copy has none,
-     so it draws a box, ticked when data-checked is "true". */
   & ul[data-type="taskList"] {
     list-style: none;
     padding-inline-start: 0;
@@ -293,7 +289,6 @@
       center / 80% no-repeat;
   }
 
-  /* Full width of the text, but never stretched past the image's own size. */
   & img {
     display: block;
     max-width: 100%;
@@ -376,9 +371,6 @@
     font-family: var(--font-sans);
   }
 
-  /* Shop pages: what shows when the page is pulled past its top or bottom
-     (overscroll) matches the dark header and footer instead of flashing the
-     light page colour. The body keeps its own colour. */
   html:has(#site-search-mobile) {
     background-color: var(--color-inverse);
   }

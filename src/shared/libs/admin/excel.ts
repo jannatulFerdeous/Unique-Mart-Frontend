@@ -2,14 +2,10 @@
 
 import type ExcelJS from "exceljs";
 
-// Excel files for the dashboard, written and read in the browser. ExcelJS is
-// loaded only when someone downloads or uploads, so it never slows a page.
-
 export type Cell = string | number | boolean | null | undefined;
 
 export type SheetColumn<T> = { header: string; width?: number; value: (row: T) => Cell };
 
-// A row read back from a sheet: its cells by header, and where it was.
 export type SheetRow = { row: number; cells: Record<string, string> };
 
 const loadExcel = async (): Promise<typeof ExcelJS> => {
@@ -33,10 +29,8 @@ const save = (data: ArrayBuffer, filename: string) => {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 
-// Today's date for file names, e.g. "2026-10-17".
 export const fileDate = () => new Date().toISOString().slice(0, 10);
 
-// Writes one sheet: a bold, frozen header row with filters, then the rows.
 export async function downloadSheet<T>(filename: string, sheetName: string, columns: SheetColumn<T>[], rows: T[]) {
   const Excel = await loadExcel();
   const book = new Excel.Workbook();
@@ -60,8 +54,6 @@ export async function downloadSheet<T>(filename: string, sheetName: string, colu
   save(await book.xlsx.writeBuffer(), filename);
 }
 
-// Reads the first sheet: row 1 is the headers, every non-empty row after it
-// becomes { header: text }. Cell text is what Excel shows, trimmed.
 export async function readSheet(file: File): Promise<{ headers: string[]; rows: SheetRow[] }> {
   const Excel = await loadExcel();
   const book = new Excel.Workbook();
@@ -87,8 +79,6 @@ export async function readSheet(file: File): Promise<{ headers: string[]; rows: 
   return { headers: headers.filter(Boolean), rows };
 }
 
-// Every page of a list, for exports. Stops at the first short page (the
-// backend's reported totals can't be trusted), and never runs away.
 export async function fetchAllPages<T>(fetchPage: (page: number) => Promise<T[]>, pageSize: number, maxPages = 200) {
   const all: T[] = [];
   for (let page = 1; page <= maxPages; page += 1) {
@@ -99,6 +89,5 @@ export async function fetchAllPages<T>(fetchPage: (page: number) => Promise<T[]>
   return all;
 }
 
-// "Yes"/"No" both ways.
 export const yesNo = (value: boolean) => (value ? "Yes" : "No");
 export const isYes = (text: string) => /^(yes|y|true|1)$/i.test(text.trim());

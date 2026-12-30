@@ -30,8 +30,6 @@ export function CategoryBrowser({ name, items, facetGroups, childLabels }: Props
     pageSize, previous, next, filtersToggle, groups: labels,
   } = category_data;
 
-  // Used items have no public price: they set no bounds, pass the price filter
-  // and sort last. With only used items there is no price filter or price sort.
   const bounds = useMemo(() => {
     const prices = items.filter((item) => !item.product.used).map((item) => item.product.price);
     return prices.length ? { min: Math.min(...prices), max: Math.max(...prices) } : { min: 0, max: 0 };
@@ -79,7 +77,6 @@ export function CategoryBrowser({ name, items, facetGroups, childLabels }: Props
     return [...names]
       .map((value) => ({ value, label: value, count: count("brand", value) }))
       .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [items]);
 
   const subCategories: FacetOption[] = useMemo(
@@ -87,7 +84,6 @@ export function CategoryBrowser({ name, items, facetGroups, childLabels }: Props
       childLabels
         .map(({ value, label }) => ({ value, label, count: count("child", value) }))
         .filter((option) => option.count > 0),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [childLabels, items],
   );
 
@@ -122,7 +118,6 @@ export function CategoryBrowser({ name, items, facetGroups, childLabels }: Props
     }
 
     return built;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [items, facetGroups, brands, subCategories, brandsAreCategories, labels]);
 
   const live = useMemo(() => new Set(groups.map((group) => group.id)), [groups]);
@@ -154,7 +149,6 @@ export function CategoryBrowser({ name, items, facetGroups, childLabels }: Props
   const current = Math.min(page, pages);
   const visible = filtered.slice((current - 1) * pageSize, current * pageSize);
 
-  // One price and no groups leaves nothing to filter by.
   const filterable = bounds.min !== bounds.max || groups.length > 0;
 
   const sidebar = (

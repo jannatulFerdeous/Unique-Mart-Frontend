@@ -36,7 +36,6 @@ const FILE_INPUT =
 
 type Errors = { image?: string; mobileImage?: string; title?: string; href?: string; submit?: string };
 
-// `id` given → edit that banner; no `id` → add a new one.
 export function HeroBannerFormScreen({ id }: { id?: string }) {
   const dispatch = useAppDispatch();
   const editing = id !== undefined;
@@ -44,7 +43,6 @@ export function HeroBannerFormScreen({ id }: { id?: string }) {
   const list = useGetBannersQuery();
   const single = useGetBannerQuery(id ?? "", { skip: !editing });
 
-  // Opening a form starts a fresh visit; drop any old list message.
   useEffect(() => {
     dispatch(clearNotice());
   }, [dispatch]);
@@ -223,7 +221,6 @@ function BannerForm({
             >
               <span className="mb-2 block aspect-64/19 w-full overflow-hidden rounded-control border border-dashed border-line-strong bg-surface-muted">
                 {preview && (
-                  // eslint-disable-next-line @next/next/no-img-element
                   <img src={preview} alt="" className="h-full w-full object-cover" />
                 )}
               </span>
@@ -238,11 +235,8 @@ function BannerForm({
             <Field label="Mobile image" hint={MOBILE_SIZE_HINT} error={errors.mobileImage}>
               <span className="mb-2 block aspect-10/7 w-full max-w-xs overflow-hidden rounded-control border border-dashed border-line-strong bg-surface-muted">
                 {mobilePreview ? (
-                  // eslint-disable-next-line @next/next/no-img-element
                   <img src={mobilePreview} alt="" className="h-full w-full object-cover" />
                 ) : preview ? (
-                  // What phones show without one: the banner image, cropped.
-                  // eslint-disable-next-line @next/next/no-img-element
                   <img src={preview} alt="" className="h-full w-full object-cover opacity-50" />
                 ) : null}
               </span>

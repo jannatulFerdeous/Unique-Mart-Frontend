@@ -9,7 +9,6 @@ import { makeStore } from "./store";
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [store] = useState(makeStore);
 
-  // Refetch on window focus / reconnect for queries that opt in.
   useEffect(() => setupListeners(store.dispatch), [store]);
 
   return (

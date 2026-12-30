@@ -1,8 +1,3 @@
-// Main categories, brands, categories and sub-categories share one shape in
-// the backend: name, auto slug, optional description, active/inactive status.
-// Only main categories and brands carry a logo; categories hang off a main
-// category and sub-categories off a category.
-
 export type CatalogStatus = "active" | "inactive";
 
 export type CatalogImage = { url: string | null; publicId: string | null } | null;
@@ -27,7 +22,6 @@ export type MainCategory = CatalogBase & {
 
 export type Brand = CatalogBase & { logo: CatalogImage };
 
-// `mainCategoryId` / `categoryId` come back populated on lists, as a plain id elsewhere.
 export type Category = CatalogBase & { mainCategoryId: Ref | string };
 
 export type SubCategory = CatalogBase & { categoryId: Ref | string };
@@ -61,6 +55,5 @@ export const refName = (ref: Ref | string | null | undefined): string | null =>
 export const catalogLogo = (item: CatalogItem): string | null =>
   "logo" in item ? (item.logo?.url ?? null) : null;
 
-// The id of the level above: main category for a category, category for a sub-category.
 export const parentId = (item: CatalogItem): string =>
   "mainCategoryId" in item ? refId(item.mainCategoryId) : "categoryId" in item ? refId(item.categoryId) : "";

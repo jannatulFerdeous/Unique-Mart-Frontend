@@ -6,8 +6,6 @@ import { Header } from "@/common/widgets/Header";
 
 export const metadata: Metadata = { title: "Page not found", robots: { index: false } };
 
-// URLs that match no page at all. This renders in the root layout, outside the
-// shop's, so it adds the shop header and footer itself.
 export default function NotFound() {
   return (
     <>

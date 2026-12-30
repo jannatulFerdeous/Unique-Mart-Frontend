@@ -24,7 +24,6 @@ export const PROVIDER_LABEL: Record<AuthProviderName, string> = {
   apple: "Apple",
 };
 
-// Same limits the backend validator enforces (user.validation.ts).
 export const NAME_MIN = 2;
 export const NAME_MAX = 50;
 export const PASSWORD_MIN = 6;

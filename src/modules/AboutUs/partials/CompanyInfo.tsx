@@ -1,6 +1,5 @@
 import { about_data } from "../config/constants";
 
-// Business and management details from the trade license (SSLCommerz requires them).
 export function CompanyInfo() {
   const { title, intro, rows } = about_data.company;
 

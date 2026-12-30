@@ -9,9 +9,6 @@ import { cn } from "@/shared/utils/cn";
 const COLUMN_WIDTH = 201;
 const column = "max-h-[70vh] w-[201px] overflow-y-auto";
 
-// A category's dropdown. Sub-categories open in a panel to the right of the
-// list, so the list itself never moves; only when there's no room left on the
-// screen does the panel open to the left instead.
 export function CategoryMenu({
   items,
   alignRight,

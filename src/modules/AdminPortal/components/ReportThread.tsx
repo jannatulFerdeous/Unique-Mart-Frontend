@@ -17,11 +17,8 @@ import { Textarea } from "./Field";
 
 type Side = "staff" | "customer";
 
-// How often an open conversation looks for new messages.
 const THREAD_POLL_MS = 10_000;
 
-// The conversation on one support request, opened from its row. `side` is who
-// is looking: their own messages sit on the right.
 export function ReportThread({ report, side }: { report: Report; side: Side }) {
   const [open, setOpen] = useState(false);
   const id = useId();
@@ -49,7 +46,6 @@ function Conversation({ report, side }: { report: Report; side: Side }) {
   const list = useRef<HTMLUListElement>(null);
   const count = messages?.length ?? 0;
 
-  // Keep the newest message in view.
   useEffect(() => {
     if (list.current) list.current.scrollTop = list.current.scrollHeight;
   }, [count]);

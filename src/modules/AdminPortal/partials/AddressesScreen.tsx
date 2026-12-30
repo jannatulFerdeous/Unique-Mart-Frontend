@@ -21,7 +21,6 @@ type Feedback = { tone: "good" | "danger"; text: string } | null;
 
 export function AddressesScreen() {
   const { data: addresses = [], isLoading, isError, error, refetch } = useGetAddressesQuery();
-  // "new", an address id being edited, or nothing.
   const [editing, setEditing] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<Feedback>(null);
 

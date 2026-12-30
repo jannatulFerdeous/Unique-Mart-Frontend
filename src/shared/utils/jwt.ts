@@ -1,5 +1,3 @@
-// Reads a JWT's payload without verifying it. Only for display/routing on the
-// client (e.g. which user just signed in); the server is what trusts tokens.
 export const readJwtPayload = <T>(token: string): T | null => {
   const part = token.split(".")[1];
   if (!part) return null;

@@ -28,9 +28,6 @@ export function Footer() {
           </div>
         </div>
 
-        {/* SSLCommerz requires the trade license number and its payment banner
-            here; the registered address is the shop address already shown in
-            the newsletter column. */}
         <div className="flex flex-col items-center gap-1 pt-6 text-center text-sm md:flex-row md:justify-between md:gap-4 md:text-left">
           <p className="font-medium">
             Copyright @ {new Date().getFullYear()} {site.name}. All rights reserved.
@@ -38,8 +35,6 @@ export function Footer() {
           <p className="text-ink-inverse-muted">Trade License No. {company.tradeLicense}</p>
         </div>
 
-        {/* SSLCommerz's own banners: the wide strip from tablets up, and on
-            phones the grouped panel, whose logos stay readable when narrow. */}
         <div className="mt-4 overflow-hidden rounded-control bg-surface">
           <Image
             src={payWith}

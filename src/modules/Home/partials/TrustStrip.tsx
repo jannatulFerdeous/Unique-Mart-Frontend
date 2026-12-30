@@ -4,8 +4,6 @@ export function TrustStrip() {
   return (
     <section aria-label="Why shop with us" className="mt-5">
       <div className="container-page">
-        {/* Below xl the badges sit in a centred block of equal columns, each
-            starting at its icon, so the icons line up down the rows. */}
         <ul className="mx-auto grid w-fit grid-cols-2 gap-x-6 gap-y-5 py-6 md:grid-cols-3 md:gap-x-10 xl:flex xl:w-auto xl:justify-center xl:gap-0">
           {home_data.trust.map(({ icon: Icon, label }) => (
             <li

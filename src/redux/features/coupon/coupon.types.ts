@@ -1,4 +1,3 @@
-// Mirror the backend enums in `coupon.constant.ts`.
 export const DISCOUNT_TYPES = ["percentage", "fixed"] as const;
 export const COUPON_STATUSES = ["active", "inactive"] as const;
 
@@ -7,8 +6,6 @@ export type CouponStatus = (typeof COUPON_STATUSES)[number];
 
 type Named = { _id: string; name: string; slug: string };
 
-// Mirrors the backend Coupon document; the list and single routes populate
-// the "applies to" references.
 export type Coupon = {
   _id: string;
   code: string;
@@ -30,7 +27,6 @@ export type Coupon = {
   updatedAt: string;
 };
 
-// Mirrors the backend `createCouponValidationSchema`.
 export type CouponFields = {
   code: string;
   description: string | null;

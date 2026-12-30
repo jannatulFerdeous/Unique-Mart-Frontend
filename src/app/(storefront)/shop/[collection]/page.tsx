@@ -10,7 +10,6 @@ import {
   type Catalog,
 } from "@/shared/libs/storefront/catalog";
 
-// The homepage rows' "View all" pages, driven by the admin's flags.
 const COLLECTIONS: Record<string, { name: string; pick: (catalog: Catalog) => ApiProduct[] }> = {
   exclusive: {
     name: "Exclusive",

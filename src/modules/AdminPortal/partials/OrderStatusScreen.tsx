@@ -42,18 +42,14 @@ import {
 } from "../config/orders";
 import { blurbFor } from "./AdminSidebar";
 
-// Moves that can't be taken back: the backend won't update a delivered or
-// cancelled order again.
 const FINAL: OrderStatus[] = ["delivered", "cancelled"];
 
-// The lookup puts the order in the address; the page reads it from there.
 const noop = () => {};
 
 const customerOf = (order: StaffOrder) => (order.userId && typeof order.userId === "object" ? order.userId : null);
 
 export function OrderStatusScreen({ initialOrder }: { initialOrder?: string }) {
   const notice = useAppSelector(selectNotice("orders"));
-  // The open order lives in the address (?order=…), so it can be shared.
   const orderId = findOrderId(initialOrder ?? "");
 
   return (
@@ -83,9 +79,6 @@ export function OrderStatusScreen({ initialOrder }: { initialOrder?: string }) {
   );
 }
 
-// ---------------------------------------------------------------------------
-// Every customer's orders
-
 function AllOrders() {
   const dispatch = useAppDispatch();
   const [page, setPage] = useState(1);
@@ -97,7 +90,6 @@ function AllOrders() {
   });
 
   const orders = data?.items ?? [];
-  // The backend's total is capped at the page size, so a full page may mean more.
   const hasNext = orders.length === ORDERS_PAGE_SIZE;
 
   return (
@@ -222,9 +214,6 @@ function AllOrders() {
   );
 }
 
-// ---------------------------------------------------------------------------
-// One order
-
 function ManageOrder({ orderId }: { orderId: string }) {
   const dispatch = useAppDispatch();
   const fetched = useGetStaffOrderQuery(orderId);
@@ -233,7 +222,6 @@ function ManageOrder({ orderId }: { orderId: string }) {
   const [next, setNext] = useState<OrderStatus | "">("");
   const [armed, setArmed] = useState(false);
 
-  // 404 on the payment just means nobody has started paying.
   const noPayment =
     payment.isError && typeof payment.error === "object" && "status" in payment.error && payment.error.status === 404;
   if (fetched.isLoading || payment.isLoading || fetched.isError || !fetched.data || (payment.isError && !noPayment)) {
@@ -270,7 +258,6 @@ function ManageOrder({ orderId }: { orderId: string }) {
     if (!next) return;
     setArmed(false);
     try {
-      // The order and its payment refetch on their own after this.
       const updated = await update({ id: orderId, orderStatus: next }).unwrap();
       setNext("");
       dispatch(
@@ -305,7 +292,6 @@ function ManageOrder({ orderId }: { orderId: string }) {
         <Panel
           title="Payment"
           actions={
-            // Refunds go back through SSLCommerz, so cash on delivery has none.
             payment.data &&
             method !== "cod" && (
               <ButtonLink href={`${REFUNDS_HREF}?order=${orderId}`} size="sm">
@@ -393,8 +379,6 @@ function ManageOrder({ orderId }: { orderId: string }) {
   );
 }
 
-// Everything known about how the order is (being) paid. SSLCommerz's details
-// arrive once it verifies a payment.
 function PaymentAlerts({
   orderId,
   payment,

@@ -13,7 +13,6 @@ import { useMobileSearch } from "./MobileSearch";
 export function MobileNav({ nav: categoryNav }: { nav: NavItem[] }) {
   const [isOpen, setIsOpen] = useState(false);
   const close = () => setIsOpen(false);
-  // Opening the menu puts the search bar away.
   const { setOpen: setSearchOpen } = useMobileSearch();
 
   useEffect(() => {
@@ -66,7 +65,6 @@ export function MobileNav({ nav: categoryNav }: { nav: NavItem[] }) {
 
         <div
           className={cn(
-            // Slides in from the right, the side its button is on.
             "absolute inset-y-0 right-0 flex w-[min(20rem,85vw)] flex-col bg-surface transition-transform duration-300 ease-out motion-reduce:transition-none",
             isOpen ? "translate-x-0" : "translate-x-full",
           )}
@@ -125,14 +123,9 @@ export function MobileNav({ nav: categoryNav }: { nav: NavItem[] }) {
   );
 }
 
-// "iPhone 17 (Cases & Protectors)" under Cases & Protectors reads as
-// "iPhone 17": the bracket only repeats where it already is.
 const shortLabel = (label: string, root: string) =>
   root && label.endsWith(` (${root})`) ? label.slice(0, -(root.length + 3)) : label;
 
-// Three levels, each its own look: main categories bold with a round toggle,
-// categories in a tinted panel, sub-categories small along a blue guide line.
-// The open path turns blue.
 const LEVEL = [
   {
     row: "border-l-[3px] border-transparent px-5 py-3.5 font-semibold text-ink [details[open]>&]:border-tertiary [details[open]>&]:bg-tertiary-soft [details[open]>&]:text-tertiary",
@@ -151,7 +144,6 @@ const LEVEL = [
   },
 ] as const;
 
-// One open at a time on each level: opening a group closes the others beside it.
 const closeSiblings = (event: SyntheticEvent<HTMLDetailsElement>) => {
   const opened = event.currentTarget;
   if (!opened.open) return;

@@ -28,8 +28,6 @@ export const TAG = {
 const rawBaseQuery = fetchBaseQuery({
   baseUrl: API_BASE_URL,
   credentials: "include",
-  // Fail instead of spinning forever when the server accepts but never answers.
-  // Generous enough for a 5 MB image upload to Cloudinary.
   timeout: 60_000,
   prepareHeaders: (headers, { getState }) => {
     const token = (getState() as RootState).auth.accessToken;
@@ -38,10 +36,8 @@ const rawBaseQuery = fetchBaseQuery({
   },
 });
 
-// One refresh at a time: parallel 401s wait for the same answer.
 let refreshing: Promise<string | null> | null = null;
 
-// Swaps the httpOnly refresh-token cookie for a new access token.
 export const refreshAccessToken: BaseQueryFn<void, string | null> = async (_args, api, extra) => {
   refreshing ??= (async () => {
     const result = await rawBaseQuery({ url: "/auth/refresh-token", method: "POST" }, api, extra);
@@ -55,8 +51,6 @@ export const refreshAccessToken: BaseQueryFn<void, string | null> = async (_args
   return { data: await refreshing };
 };
 
-// The access token is short-lived and only kept in memory, so a 401 usually
-// means it expired or the page reloaded: refresh once, then retry.
 const baseQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError> = async (args, api, extra) => {
   const result = await rawBaseQuery(args, api, extra);
   const url = typeof args === "string" ? args : args.url;
@@ -66,8 +60,6 @@ const baseQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError> =
   return token ? rawBaseQuery(args, api, extra) : result;
 };
 
-// One API slice for the whole app; each feature adds its endpoints with
-// `baseApi.injectEndpoints` from `src/redux/features/<feature>/`.
 export const baseApi = createApi({
   reducerPath: "api",
   baseQuery,

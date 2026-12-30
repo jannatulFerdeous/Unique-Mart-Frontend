@@ -12,7 +12,6 @@ import { AuthField } from "./AuthField";
 import { GoogleButton } from "./GoogleButton";
 import { withBack } from "./AuthCard";
 
-// The backend rejects shorter passwords before checking them.
 const MIN_PASSWORD = 6;
 
 export function LoginForm({ back }: { back?: string }) {

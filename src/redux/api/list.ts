@@ -2,8 +2,6 @@ import type { ApiMeta, ApiResponse } from "./types";
 
 export type Paged<T> = { items: T[]; meta: ApiMeta };
 
-// List routes answer in two shapes: `data: [...]` with a top-level `meta`
-// (categories, users) or `data: { data: [...], meta }` (brands, products).
 export const toPaged = <T>(response: ApiResponse<T[] | { data: T[]; meta: ApiMeta }>): Paged<T> => {
   const body = response.data;
   const items = Array.isArray(body) ? body : body.data;
@@ -16,11 +14,9 @@ export const toPaged = <T>(response: ApiResponse<T[] | { data: T[]; meta: ApiMet
   return { items, meta };
 };
 
-// Drop empty params so the backend's exact-match filters don't see `key=`.
 export const cleanParams = (params: Record<string, string | number | boolean | undefined>) =>
   Object.fromEntries(Object.entries(params).filter(([, value]) => value !== undefined && value !== ""));
 
-// Multipart form from plain fields plus files under one field name.
 export const toFormData = (
   fields: Record<string, string | number | boolean | null | undefined>,
   files: { field: string; list: File[] },

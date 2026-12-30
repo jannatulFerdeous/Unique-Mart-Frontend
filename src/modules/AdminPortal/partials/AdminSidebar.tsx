@@ -68,7 +68,6 @@ export const isCurrent = (
     ? pathname === href
     : pathname === href || pathname.startsWith(`${href}/`);
 
-// The nav groups this role can use, with the links it can't open left out.
 export const navFor = (role?: string): NavGroup[] =>
   admin_data.nav
     .map((group) => ({ ...group, items: group.items.filter((item) => canOpen(role, item.href)) }))
@@ -104,7 +103,6 @@ export function AdminSidebar({
                     onClick={onNavigate}
                     aria-current={current ? "page" : undefined}
                     className={cn(
-                      // The current page: a blue icon tile on a soft blue wash.
                       "group relative flex items-center gap-3 rounded-lg px-2 py-1.5 text-sm transition-all duration-200 ease-out motion-reduce:transition-none",
                       current
                         ? "bg-tertiary/15 font-semibold text-ink-inverse"

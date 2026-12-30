@@ -38,7 +38,6 @@ import {
 
 type Errors = Partial<Record<"name" | "email" | "password" | "avatar" | "submit", string>>;
 
-// `id` given → edit that user; no `id` → add a new one.
 export function UserFormScreen({ id }: { id?: string }) {
   const dispatch = useAppDispatch();
   const editing = id !== undefined;
@@ -46,7 +45,6 @@ export function UserFormScreen({ id }: { id?: string }) {
     skip: !editing,
   });
 
-  // Opening a form starts a fresh visit; drop any old list message.
   useEffect(() => {
     dispatch(clearNotice());
   }, [dispatch]);
@@ -184,7 +182,6 @@ function UserForm({ user }: { user?: User }) {
           <Field label="Profile photo" hint="Optional. PNG, JPG, WebP or AVIF, up to 5 MB." error={errors.avatar}>
             <span className="mb-3 grid size-28 place-items-center overflow-hidden rounded-full bg-surface-muted text-2xl font-semibold text-ink-muted">
               {preview ? (
-                // eslint-disable-next-line @next/next/no-img-element
                 <img src={preview} alt="" className="h-full w-full object-cover" />
               ) : (
                 initials(name) || "?"

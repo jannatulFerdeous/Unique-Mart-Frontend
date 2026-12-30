@@ -74,7 +74,6 @@ function OrderRefunds({ orderId }: { orderId: string }) {
   const left = refundable(data);
   const meta = PAYMENT_STATUS_META[data.paymentStatus];
   const settled = ["paid", "partially_refunded", "refunded"].includes(data.paymentStatus);
-  // Newest first.
   const refunds = [...data.refunds].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   return (
@@ -156,7 +155,6 @@ function RefundRow({ orderId, refund }: { orderId: string; refund: Refund }) {
   const busy = retrying.isLoading || checking.isLoading;
   const meta = REFUND_STATUS_META[refund.status];
   const args = { orderId, refundTransId: refund.refundTransId };
-  // Without SSLCommerz's reference the request may never have arrived.
   const canRetry = refund.status === "pending" && !refund.refundRefId;
   const canCheck = Boolean(refund.refundRefId) && (refund.status === "pending" || refund.status === "processing");
 
@@ -217,8 +215,6 @@ function RefundRow({ orderId, refund }: { orderId: string; refund: Refund }) {
   );
 }
 
-// Mirrors the backend `createRefundValidationSchema`: an optional amount to
-// the paisa, and remarks of 1–255 characters.
 function RefundForm({ orderId, left }: { orderId: string; left: number }) {
   const dispatch = useAppDispatch();
   const [createRefund, { isLoading }] = useCreateRefundMutation();

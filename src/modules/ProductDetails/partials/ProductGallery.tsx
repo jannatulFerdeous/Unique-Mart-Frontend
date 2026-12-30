@@ -11,17 +11,12 @@ type Props = {
   name: string;
   active: number;
   onSelect: (index: number) => void;
-  // "cover" for real photos (used items): they fill the frame, which takes their
-  // portrait 3:4 shape. Studio shots stay "contain" on a square.
   fit?: "contain" | "cover";
-  // Stock status shown over the big photo, e.g. "In Stock" or "Out of Stock".
   stock?: { label: string; inStock: boolean };
 };
 
 export function ProductGallery({ images, name, active, onSelect, fit = "contain", stock }: Props) {
   const cover = fit === "cover";
-  // Hover zoom, mouse only (a tap on a phone shouldn't zoom): the photo scales
-  // up around the cursor and follows it.
   const [zoom, setZoom] = useState<string | null>(null);
   const follow = (event: React.PointerEvent<HTMLDivElement>) => {
     if (event.pointerType !== "mouse") return;

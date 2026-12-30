@@ -13,7 +13,6 @@ export const metadata: Metadata = {
   description: site.tagline,
 };
 
-// Phone browsers tint their address bar to match the dark shop header.
 export const viewport: Viewport = {
   themeColor: "#1a1a1a",
 };

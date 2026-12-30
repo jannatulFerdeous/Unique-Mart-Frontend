@@ -17,8 +17,6 @@ const CUSTOMER_LINKS: MenuLink[] = [
   { href: "/account/addresses", label: "Manage Address", icon: MapPin },
 ];
 
-// Signed out: a link to the login page. Signed in: the person's name, opening a
-// menu of their account pages (plus the dashboard for staff) and Logout.
 export function AccountLink({ className }: { className: string }) {
   const { user } = useSession();
   const pathname = usePathname();

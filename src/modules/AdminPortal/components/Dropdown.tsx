@@ -20,12 +20,6 @@ import { createPortal } from "react-dom";
 import { Check, ChevronDown, Search } from "lucide-react";
 import { cn } from "@/shared/utils/cn";
 
-// The dashboard's dropdown: written like a <select> (the same <option> and
-// <optgroup> children, value and onChange(event)), drawn in the site's style
-// instead of the operating system's menu. The list opens in a layer over the
-// page, so tables and panels never clip it, and it isn't inside any <label>
-// (where a click on an option would reopen it).
-
 type Option = { value: string; label: string; disabled: boolean };
 type Group = { label?: string; options: Option[] };
 
@@ -41,7 +35,6 @@ const textOf = (node: ReactNode): string =>
         ? textOf(node.props.children)
         : "";
 
-// The <option>s and <optgroup>s among the children, in order.
 const collect = (children: ReactNode): Group[] => {
   const groups: Group[] = [];
   let loose: Group | null = null;
@@ -133,7 +126,6 @@ export function Dropdown({
   }, [groups, query]);
   const flat = useMemo(() => shown.flatMap((group) => group.options), [shown]);
 
-  // Under the trigger, or over it when there's no room below.
   const position = () => {
     const box = trigger.current?.getBoundingClientRect();
     if (!box) return;
@@ -171,7 +163,6 @@ export function Dropdown({
     close(true);
   };
 
-  // Follow the trigger while the page scrolls or resizes; close on a click elsewhere.
   useLayoutEffect(() => {
     if (!open) return;
     const follow = () => position();

@@ -9,7 +9,6 @@ import {
 import { toast } from "./toast";
 import { useSignInFirst } from "./useSignInFirst";
 
-// The signed-in shopper's wishlist on the backend. Guests have none.
 export const useWishlist = () => {
   const { signedIn } = useSignInFirst();
   const query = useGetWishlistQuery(undefined, { skip: !signedIn });
@@ -19,10 +18,6 @@ export const useWishlist = () => {
 
 export const useWishlistCount = (): number => useWishlist().count;
 
-// Heart state and toggle for one product. `variantId` is the version the heart
-// saves; products with variants need one. With `exact`, only that version
-// counts as saved and removing takes only it off. Otherwise any saved version
-// counts, and removing takes them all off.
 export const useWishToggle = ({
   productId,
   variantId,

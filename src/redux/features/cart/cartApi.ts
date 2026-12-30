@@ -2,7 +2,6 @@ import { baseApi, TAG } from "../../api/baseApi";
 import type { ApiResponse } from "../../api/types";
 import type { AddToCartArgs, Cart, UpdateCartItemArgs } from "./cart.types";
 
-// Writes answer with the cart unpopulated, so every change refetches it.
 const CART = [TAG.cart];
 
 export const cartApi = baseApi.injectEndpoints({

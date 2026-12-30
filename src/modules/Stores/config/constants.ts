@@ -25,7 +25,6 @@ export const stores_data = {
   ] as Store[],
   mapLabel: "Open in Google Maps",
 
-  // Shown only when the store list is empty.
   onlineTitle: "We are an online shop",
   onlineBody:
     "There is no shop to visit. Every order is placed on this site and delivered to your door.",

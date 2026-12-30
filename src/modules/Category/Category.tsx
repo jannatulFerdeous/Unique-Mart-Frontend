@@ -13,15 +13,12 @@ type Props = {
   trail: Link[];
   items: ListingProduct[];
   childLinks: Link[];
-  // Filter groups to offer, without counts; the browser counts what's listed.
   facetGroups: { id: string; label: string; values: string[] }[];
-  // Heading override, e.g. for search results; defaults to "{name} Price in Bangladesh".
   heading?: string;
 };
 
 export function Category({ name, slug, trail, items, childLinks, facetGroups, heading }: Props) {
   const { emptyTitle, emptyBody } = category_data;
-  // Used items have no public price, so they stay out of "from".
   const products: Product[] = items.map((item) => item.product).filter((product) => !product.used);
   const from = products.length
     ? Math.min(...products.map((product) => product.price))

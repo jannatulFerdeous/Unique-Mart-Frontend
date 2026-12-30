@@ -35,7 +35,6 @@ import {
 } from "../config/catalog";
 import { useCatalogList, useCatalogSave } from "./CatalogScreen";
 
-// One lookup by slug for whichever kind is being edited.
 function useCatalogItem(kind: CatalogKind, slug: string | undefined) {
   const skip = (each: CatalogKind) => slug === undefined || kind !== each;
   const mainCategory = useGetMainCategoryQuery(slug ?? "", { skip: skip("mainCategory") });
@@ -46,14 +45,12 @@ function useCatalogItem(kind: CatalogKind, slug: string | undefined) {
   return { ...query, item: query.data as CatalogItem | undefined };
 }
 
-// `slug` given → edit that item; no `slug` → add a new one.
 export function CatalogFormScreen({ kind, slug }: { kind: CatalogKind; slug?: string }) {
   const copy = CATALOG_COPY[kind];
   const dispatch = useAppDispatch();
   const editing = slug !== undefined;
   const { item, isLoading, isError, error, refetch } = useCatalogItem(kind, slug);
 
-  // Opening a form starts a fresh visit; drop any old list message.
   useEffect(() => {
     dispatch(clearNotice());
   }, [dispatch]);
@@ -201,7 +198,6 @@ function CatalogForm({ kind, item }: { kind: CatalogKind; item?: CatalogItem }) 
               <span className="flex flex-wrap items-center gap-4">
                 <span className="grid size-24 shrink-0 place-items-center overflow-hidden rounded-control border border-line bg-surface-muted text-xs text-ink-subtle">
                   {preview ? (
-                    // eslint-disable-next-line @next/next/no-img-element
                     <img src={preview} alt="" className="max-h-full max-w-full object-contain" />
                   ) : (
                     "No logo"

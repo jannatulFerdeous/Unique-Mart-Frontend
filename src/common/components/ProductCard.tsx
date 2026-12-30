@@ -9,7 +9,6 @@ import { USED_PRICE_LABEL } from "@/shared/config/used";
 import { COMING_SOON } from "@/shared/libs/storefront/catalog";
 import { formatPrice } from "@/shared/utils/price";
 
-// Upcoming products carry their COMING SOON ribbon instead.
 const OUT_OF_STOCK = "Out of Stock";
 
 type Props = {

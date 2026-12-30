@@ -20,13 +20,11 @@ import { GROUPS_BLURB } from "./AttributeGroupsScreen";
 
 export const sameSet = (a: string[], b: string[]) => a.length === b.length && a.every((each) => b.includes(each));
 
-// `id` given → edit that group; no `id` → add a new one.
 export function AttributeGroupFormScreen({ id }: { id?: string }) {
   const dispatch = useAppDispatch();
   const editing = id !== undefined;
   const { data: group, isLoading, isError, error, refetch } = useGetAttributeGroupQuery(id ?? "", { skip: !editing });
 
-  // Opening a form starts a fresh visit; drop any old list message.
   useEffect(() => {
     dispatch(clearNotice());
   }, [dispatch]);

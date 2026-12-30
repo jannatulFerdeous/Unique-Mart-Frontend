@@ -17,8 +17,6 @@ export type NoticeScope =
 
 export type Notice = { scope: NoticeScope; tone: "good" | "danger"; text: string };
 
-// One-line feedback that survives a client-side navigation,
-// e.g. "Banner added." shown on the list after the form page saves.
 const noticeSlice = createSlice({
   name: "notice",
   initialState: null as Notice | null,

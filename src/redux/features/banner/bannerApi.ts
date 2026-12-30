@@ -8,7 +8,6 @@ const LIST = { type: TAG.banner, id: "LIST" } as const;
 
 type BannerFiles = { image?: File; mobileImage?: File };
 
-// Multipart only when an image rides along; plain JSON otherwise.
 const toBody = (fields: Partial<BannerFields> & { removeMobileImage?: boolean }, { image, mobileImage }: BannerFiles) => {
   if (!image && !mobileImage) return fields;
 
@@ -21,15 +20,11 @@ const toBody = (fields: Partial<BannerFields> & { removeMobileImage?: boolean },
   return form;
 };
 
-// After a successful write, clear the homepage's cached slides so the
-// storefront shows the change on its next visit.
 const refreshHomepage = async ({ queryFulfilled }: { queryFulfilled: Promise<unknown> }) => {
   try {
     await queryFulfilled;
     await refreshHomepageBanners();
-  } catch {
-    // Failed writes change nothing; the caller shows the error.
-  }
+  } catch {}
 };
 
 export const bannerApi = baseApi.injectEndpoints({
@@ -64,8 +59,6 @@ export const bannerApi = baseApi.injectEndpoints({
       query: ({ banner, changes: { image, mobileImage, ...changes } }) => ({
         url: `/banners/${banner._id}`,
         method: "PATCH",
-        // The backend's update validator defaults a missing sortOrder to 0,
-        // so always send the current one to keep the slide in place.
         body: toBody({ ...changes, sortOrder: banner.sortOrder }, { image, mobileImage }),
       }),
       transformResponse: (response: ApiResponse<Banner>) => response.data,
@@ -73,7 +66,6 @@ export const bannerApi = baseApi.injectEndpoints({
       invalidatesTags: (_result, _error, { banner }) => [{ type: TAG.banner, id: banner._id }],
     }),
 
-    // Takes the full list in its new order and saves each changed position.
     reorderBanners: build.mutation<null, Banner[]>({
       async queryFn(ordered, _api, _extra, baseQuery) {
         const moved = ordered

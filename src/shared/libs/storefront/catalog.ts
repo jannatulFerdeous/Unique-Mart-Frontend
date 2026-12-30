@@ -1,7 +1,3 @@
-// Turns what the admin stores in the backend into the shapes the storefront
-// components draw: product cards, the category tree, filter groups and the
-// product page. Pure functions; the fetching lives in shared/api/storefront.ts.
-
 import type { StaticImageData } from "next/image";
 import placeholder from "@/images/products/placeholder.svg";
 import type { Attribute } from "@/redux/features/attribute/attribute.types";
@@ -26,13 +22,8 @@ import { isUsedProduct } from "@/shared/config/used";
 
 export type { ApiProduct };
 
-// ---------------------------------------------------------------------------
-// Images
-
 const IMAGE_SIZE = 800;
 
-// Cloudinary pads every photo onto a white square of a known size, so cards
-// line up and next/image knows the dimensions without asking.
 export const productImage = (url?: string | null): StaticImageData => {
   if (!url) return placeholder;
   const src = url.includes("res.cloudinary.com") && url.includes("/upload/")
@@ -41,15 +32,11 @@ export const productImage = (url?: string | null): StaticImageData => {
   return { src, width: IMAGE_SIZE, height: IMAGE_SIZE };
 };
 
-// ---------------------------------------------------------------------------
-// Category tree: Main category › Category › Sub-category
-
 export type CategoryNode = {
   id: string;
   name: string;
   slug: string;
   level: 0 | 1 | 2;
-  // Slugs from the top down to this node; the URL is /category/<path…>.
   path: string[];
   href: string;
   children: CategoryNode[];
@@ -63,7 +50,6 @@ export const productHref = (slug: string) => `/shop/product/${slug}`;
 export const brandPageHref = (slug: string) => `/brands/${slug}`;
 
 export type Catalog = {
-  // Active products whose categories are all active, newest first.
   products: ApiProduct[];
   brands: Brand[];
   attributes: Attribute[];
@@ -90,8 +76,6 @@ export const buildCatalog = (input: {
     return made;
   };
 
-  // The backend has no menu-order field, so the menu follows the order the
-  // categories were added in: oldest first, so new ones from admin go last.
   const byAdded = <T extends { createdAt: string; name: string }>(a: T, b: T) =>
     a.createdAt.localeCompare(b.createdAt) || a.name.localeCompare(b.name);
   const tree = [...input.mains].sort(byAdded).map((main) => node(main, 0));
@@ -104,7 +88,6 @@ export const buildCatalog = (input: {
     if (parent?.level === 1) node(sub, 2, parent);
   }
 
-  // A product only shows when it and every level it's filed under are active.
   const products = input.products.filter((product) => {
     if (product.status !== "active") return false;
     const main = nodeById.get(refId(product.mainCategoryId));
@@ -137,7 +120,6 @@ export const findNode = (catalog: Catalog, path: string[]): CategoryNode | undef
   return found;
 };
 
-// The main categories a flat list (search, brand, collection) spans, as links.
 export const mainCategoriesOf = (catalog: Catalog, products: ApiProduct[]) => {
   const ids = new Set(products.map((product) => refId(product.mainCategoryId)));
   return catalog.tree
@@ -145,14 +127,12 @@ export const mainCategoriesOf = (catalog: Catalog, products: ApiProduct[]) => {
     .map((node) => ({ slug: node.slug, name: node.name, href: node.href }));
 };
 
-// For short links like /category/iphone: the first node with that slug, top level first.
 export const findNodeBySlug = (catalog: Catalog, slug: string): CategoryNode | undefined =>
   [...catalog.nodeById.values()].sort((a, b) => a.level - b.level).find((each) => each.slug === slug);
 
 export const ancestors = (catalog: Catalog, node: CategoryNode): CategoryNode[] =>
   node.path.slice(0, -1).map((_, index) => findNode(catalog, node.path.slice(0, index + 1))!);
 
-// The header menu: every category level that has something to buy.
 export const navFromTree = (nodes: CategoryNode[]): NavItem[] =>
   nodes
     .filter((node) => node.productCount > 0)
@@ -166,9 +146,6 @@ export const productsUnder = (catalog: Catalog, node: CategoryNode): ApiProduct[
   return catalog.products.filter((product) => refId(product[field]) === node.id);
 };
 
-// ---------------------------------------------------------------------------
-// Cards and listings
-
 const salePrice = (item: { price: number; discount?: number }) => Math.max(0, item.price - (item.discount ?? 0));
 
 export const inStock = (product: ApiProduct) =>
@@ -177,8 +154,6 @@ export const inStock = (product: ApiProduct) =>
 export const brandOf = (catalog: Catalog, product: ApiProduct) =>
   catalog.brandById.get(refId(product.brandId));
 
-// Logos keep their own shape (product images are padded to a white square,
-// which would shrink a wide logo); shown with `fill`, so the size is nominal.
 const LOGO_WIDTH = 480;
 const brandLogo = (url: string): StaticImageData => ({
   src: url.includes("res.cloudinary.com") && url.includes("/upload/")
@@ -188,11 +163,8 @@ const brandLogo = (url: string): StaticImageData => ({
   height: LOGO_WIDTH / 2,
 });
 
-// A brand as the shop shows it, from what the admin set: name, slug, logo
-// (null when none was uploaded) and how many live products it has.
 export type BrandMark = { slug: string; label: string; logo: StaticImageData | null; productCount: number };
 
-// Every active brand, A to Z.
 export const toBrandMarks = (catalog: Catalog): BrandMark[] => {
   const counts = new Map<string, number>();
   for (const product of catalog.products) {
@@ -233,7 +205,6 @@ export type Offer = {
   percent: number;
 };
 
-// Everything with money off, biggest percentage first.
 export const toOffers = (catalog: Catalog): Offer[] =>
   catalog.products
     .map((product) => toCard(catalog, product))
@@ -244,8 +215,6 @@ export const toOffers = (catalog: Catalog): Offer[] =>
     )
     .sort((a, b) => b.percent - a.percent || b.saving - a.saving);
 
-// What GET /coupons/active answers: coupons a shopper can use right now.
-// Products come as ids; categories with their names.
 export type ActiveCoupon = {
   _id: string;
   code: string;
@@ -265,30 +234,22 @@ export type CouponOffer = {
   id: string;
   code: string;
   description: string | null;
-  // e.g. "15% off" or "Tk. 500 off"
   headline: string;
-  // The percentage off, for percentage coupons; null for a fixed amount.
   percent: number | null;
-  // e.g. ["On orders over Tk. 2,000", "Up to Tk. 500 off", "Ends 31 Oct 2026"]
   terms: string[];
-  // Where it applies, linked; empty with no products means everything.
   places: { name: string; href: string }[];
-  // The first few products it applies to, and how many there are in all.
   products: Product[];
   productCount: number;
 };
 
-// How many of a coupon's products the offers page shows before "See all".
 const COUPON_PRODUCTS_SHOWN = 8;
 
 const longDate = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Dhaka" });
 
-// e.g. "15% off" or "Tk. 500 off".
 export const couponHeadline = (coupon: ActiveCoupon) =>
   coupon.discountType === "percentage" ? `${coupon.discountValue}% off` : `${formatPrice(coupon.discountValue)} off`;
 
-// e.g. ["On orders over Tk. 2,000", "Up to Tk. 500 off", "Ends 31 Oct 2026"].
 export const couponTerms = (coupon: ActiveCoupon) => [
   ...(coupon.minimumOrderAmount ? [`On orders over ${formatPrice(coupon.minimumOrderAmount)}`] : []),
   ...(coupon.discountType === "percentage" && coupon.maximumDiscountAmount
@@ -297,12 +258,9 @@ export const couponTerms = (coupon: ActiveCoupon) => [
   `Ends ${longDate(coupon.endDate)}`,
 ];
 
-// Coupons as the offers page shows them, with their products from the
-// catalogue (products that are off or hidden are left out).
 export const toCouponOffers = (catalog: Catalog, coupons: ActiveCoupon[]): CouponOffer[] => {
   const byId = new Map(catalog.products.map((product) => [product._id, product]));
   return coupons.map((coupon) => {
-    // Products named on the coupon first, then the rest of its categories'.
     const named = coupon.applicableProducts.flatMap((id) => {
       const product = byId.get(String(id));
       return product ? [product] : [];
@@ -334,8 +292,6 @@ export const toCouponOffers = (catalog: Catalog, coupons: ActiveCoupon[]): Coupo
   });
 };
 
-// "Resolution (Display)" is stored that way to keep names unique; under the
-// Display heading it only needs to say "Resolution".
 export const attributeLabel = (name: string, group?: string) =>
   group && name.endsWith(` (${group})`) ? name.slice(0, -(group.length + 3)) : name.replace(/ \([^)]*\)$/, "");
 
@@ -348,7 +304,6 @@ export const valueLabels = (attribute: Pick<Attribute, "type" | "options"> | und
   return value.split(/;\s+|\n/).map((line) => line.trim()).filter(Boolean);
 };
 
-// A variant's choices, e.g. { Colour: "Black" }, where the route populated its attributes.
 export const variantChoices = (variant: ProductVariant): Record<string, string> =>
   Object.fromEntries(
     variant.attributes.flatMap(({ attributeId, value }) =>
@@ -366,8 +321,6 @@ export type ListingItem = {
 
 const AVAILABILITY: FacetGroup = { id: "availability", label: "Availability", values: ["In Stock", "Up Coming", "Out of Stock"] };
 
-// Every attribute the admin ticked "Use as a shop filter", with the values
-// these products actually have, in the attribute's own choice order.
 export const facetGroupsFor = (catalog: Catalog, items: ListingItem[]): FacetGroup[] => {
   const groups: FacetGroup[] = [AVAILABILITY];
   for (const attribute of catalog.attributes) {
@@ -382,8 +335,6 @@ export const facetGroupsFor = (catalog: Catalog, items: ListingItem[]): FacetGro
   return groups;
 };
 
-// `childLevel` is the category level the listing can be narrowed by (its
-// "Category" filter and the links above it).
 export const toListing = (catalog: Catalog, products: ApiProduct[], childLevel?: 0 | 1 | 2): ListingItem[] =>
   products.map((product) => {
     const facets: Record<string, string[]> = {
@@ -403,11 +354,7 @@ export const toListing = (catalog: Catalog, products: ApiProduct[], childLevel?:
     return { product: toCard(catalog, product), child: catalog.nodeById.get(childId)?.slug, facets };
   });
 
-// ---------------------------------------------------------------------------
-// Product page
-
 export const toDetail = (catalog: Catalog, product: ApiProduct): ProductDetail => {
-  // Variant option groups, in the order the variants use them.
   const groups = new Map<string, { attribute?: Attribute; label: string; values: string[] }>();
   const variants: VariantOffer[] = product.hasVariants
     ? product.variants.map((variant) => {
@@ -456,7 +403,6 @@ export const toDetail = (catalog: Catalog, product: ApiProduct): ProductDetail =
     }))
     .filter((group) => group.rows.length);
 
-  // Each colour's own photos, keyed by the label its option button shows.
   const colorGroup = [...groups.values()].find((group) => /colou?r/i.test(group.label));
   const colorGallery = Object.fromEntries(
     colorGroup

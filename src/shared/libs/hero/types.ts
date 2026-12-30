@@ -1,11 +1,9 @@
 export const HERO_SIZE = { width: 1920, height: 570 };
 
-// Phones show the hero at 10:7 (HeroBanner's aspect-10/7).
 export const HERO_MOBILE_SIZE = { width: 1000, height: 700 };
 
 export const HERO_MAX_BYTES = 5 * 1024 * 1024;
 
-// The backend allows this many active banners at once.
 export const HERO_MAX_ACTIVE = 6;
 
 export const HERO_TYPES = {

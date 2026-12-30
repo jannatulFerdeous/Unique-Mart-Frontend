@@ -28,7 +28,6 @@ import { MainCategoryList } from "./AttributeGroupsScreen";
 export const ATTRIBUTES_BLURB =
   "The specs a product can have, like Colour, Storage or Battery. A product fills in the attributes of its main category; pick-one attributes can also define its variants.";
 
-// Shows at most this many option labels in a row before "+N more".
 const OPTIONS_PREVIEW = 4;
 
 export function AttributesScreen({ initialGroup = "" }: { initialGroup?: string }) {
@@ -44,7 +43,6 @@ export function AttributesScreen({ initialGroup = "" }: { initialGroup?: string 
     groupId: group || undefined,
     mainCategoryIds: mainCategory || undefined,
   });
-  // All groups, so rows filed under a switched-off group still show its name.
   const groups = useGetAttributeGroupsQuery();
   const mainCategories = useGetMainCategoriesQuery({ status: "active" });
   const [save, { isLoading: saving }] = useSaveAttributeMutation();

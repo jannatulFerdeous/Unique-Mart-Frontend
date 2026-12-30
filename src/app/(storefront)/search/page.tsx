@@ -16,7 +16,6 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-// Everything a shopper might type: name, SKUs, brand and where it's filed.
 const haystack = (catalog: Catalog, product: ApiProduct) =>
   [
     product.name,
@@ -36,7 +35,6 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
   const query = (Array.isArray(q) ? q[0] : q)?.trim() ?? "";
   const catalog = await getCatalog();
 
-  // Every word has to appear somewhere, in any order.
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const found = words.length
     ? catalog.products.filter((product) => {

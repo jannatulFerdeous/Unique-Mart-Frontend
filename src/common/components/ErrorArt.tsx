@@ -1,12 +1,8 @@
 import { cn } from "@/shared/utils/cn";
 
-// Illustrations for the error pages, drawn in the theme colours. The floating
-// parts hold still for people who ask for less motion.
-
 const floatPart = "motion-safe:animate-float [transform-box:fill-box]";
 const floatSlow = "motion-safe:animate-float-slow [transform-box:fill-box]";
 
-// 404: an opened delivery box with nothing in it, the code floating out.
 export function LostBoxArt({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 480 400" role="img" aria-label="An empty, opened delivery box" className={cn("h-auto w-full", className)}>
@@ -17,7 +13,6 @@ export function LostBoxArt({ className }: { className?: string }) {
       <path d="M62 250l6 12 12 6-12 6-6 12-6-12-12-6 12-6z" className="fill-warning" />
       <path d="M412 62l4 9 9 4-9 4-4 9-4-9-9-4 9-4z" className="fill-tertiary/60" />
 
-      {/* the code and two question marks, floating */}
       <g className={floatPart}>
         <text
           x="240"
@@ -38,10 +33,8 @@ export function LostBoxArt({ className }: { className?: string }) {
         </text>
       </g>
 
-      {/* shadow */}
       <ellipse cx="240" cy="352" rx="150" ry="13" className="fill-ink/10" />
 
-      {/* the open box */}
       <path d="M150 232h180l-28-26H178z" fill="#a8692f" />
       <path d="M150 232l28-26-46-34-30 26z" fill="#e2ab6b" stroke="#c48a4c" strokeWidth="2" strokeLinejoin="round" />
       <path d="M330 232l-28-26 46-34 30 26z" fill="#e2ab6b" stroke="#c48a4c" strokeWidth="2" strokeLinejoin="round" />
@@ -55,7 +48,6 @@ export function LostBoxArt({ className }: { className?: string }) {
   );
 }
 
-// 500: a plug pulled out of its socket.
 export function UnpluggedArt({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 480 400" role="img" aria-label="A plug pulled out of its socket" className={cn("h-auto w-full", className)}>
@@ -76,16 +68,13 @@ export function UnpluggedArt({ className }: { className?: string }) {
         </text>
       </g>
 
-      {/* socket side */}
       <path d="M470 330c-50 0-70-30-70-80" className="stroke-ink" strokeWidth="10" fill="none" strokeLinecap="round" />
       <rect x="300" y="200" width="100" height="92" rx="16" className="fill-surface stroke-line-strong" strokeWidth="3" />
       <rect x="318" y="226" width="24" height="10" rx="3" className="fill-ink" />
       <rect x="318" y="256" width="24" height="10" rx="3" className="fill-ink" />
 
-      {/* sparks in the gap */}
       <path d="M262 214l14-10M266 246h18M262 278l14 10" className="stroke-warning" strokeWidth="5" strokeLinecap="round" />
 
-      {/* plug side, drifting */}
       <g className={floatPart}>
         <path d="M10 330c50 0 74-24 100-70" className="stroke-ink" strokeWidth="10" fill="none" strokeLinecap="round" />
         <rect x="100" y="206" width="104" height="80" rx="16" className="fill-tertiary" />

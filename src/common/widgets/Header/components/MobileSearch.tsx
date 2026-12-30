@@ -6,8 +6,6 @@ import { cn } from "@/shared/utils/cn";
 
 const PANEL_ID = "mobile-search";
 
-// Phones: whether the search bar under the header row is showing. The menu
-// button closes it, so the two never stack up.
 const MobileSearchContext = createContext<{ open: boolean; setOpen: (open: boolean) => void }>({
   open: false,
   setOpen: () => {},
@@ -20,7 +18,6 @@ export function MobileSearchProvider({ children }: { children: ReactNode }) {
   return <MobileSearchContext.Provider value={{ open, setOpen }}>{children}</MobileSearchContext.Provider>;
 }
 
-// The search button beside the menu button.
 export function MobileSearchToggle() {
   const { open, setOpen } = useMobileSearch();
   const Icon = open ? X : Search;
@@ -39,15 +36,10 @@ export function MobileSearchToggle() {
   );
 }
 
-// The search bar, dropping down over the page just under the header row. It
-// floats rather than pushing the page down, so nothing below it moves (or
-// makes the browser re-scroll) while it opens; only its clip and opacity
-// animate.
 export function MobileSearchPanel({ children }: { children: ReactNode }) {
   const { open, setOpen } = useMobileSearch();
   const inner = useRef<HTMLDivElement>(null);
 
-  // Opened: straight into typing, without the browser scrolling to the input.
   useEffect(() => {
     if (open) inner.current?.querySelector("input")?.focus({ preventScroll: true });
   }, [open]);

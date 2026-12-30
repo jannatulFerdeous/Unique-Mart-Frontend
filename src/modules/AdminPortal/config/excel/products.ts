@@ -15,11 +15,6 @@ import type {
 import { downloadSheet, fetchAllPages, fileDate, isYes, yesNo, type SheetColumn, type SheetRow } from "@/shared/libs/admin/excel";
 import type { Importer, PlannedRow } from "../../components/ExcelActions";
 
-// One sheet for single and variant products. A single product is one row; a
-// product with variants is one row per variant, sharing its Name, with
-// "Product type" = Variants and the variant's choices in "Variant options"
-// ("Colour: Black; Storage: 128GB"). Brands and categories go by name.
-
 const PAGE = 100;
 const SINGLE = "Single";
 const VARIANTS = "Variants";
@@ -76,15 +71,11 @@ const fetchAllProducts = (dispatch: AppDispatch, filters: Omit<ProductListParams
     PAGE,
   );
 
-// ---------------------------------------------------------------------------
-// Download
-
 type ProductRow = { product: Product; variant?: Product["variants"][number] };
 
 const named = (refs: Refs, list: keyof Pick<Refs, "brands" | "mains" | "categories" | "subs">, ref: unknown) =>
   refName(ref as never) ?? refs[list].find((each) => each._id === refId(ref as never))?.name ?? "";
 
-// "Colour: Black; Storage: 128GB", with option labels rather than stored values.
 const optionsText = (refs: Refs, variant: NonNullable<ProductRow["variant"]>) =>
   variant.attributes
     .map(({ attributeId, value }) => {
@@ -124,9 +115,6 @@ export async function downloadProducts(dispatch: AppDispatch, filters: Omit<Prod
   await downloadSheet(`products-${fileDate()}.xlsx`, "Products", columns(refs), rows);
 }
 
-// ---------------------------------------------------------------------------
-// Upload
-
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 const findByName = <T extends { name: string }>(list: T[], name: string) => list.find((each) => same(each.name, name));
 
@@ -134,7 +122,6 @@ const toNumber = (text: string) => (text === "" ? NaN : Number(text.replace(/,/g
 const isMoney = (value: number) => Number.isFinite(value) && value >= 0;
 const isCount = (value: number) => Number.isInteger(value) && value >= 0;
 
-// The product-level part of a row (or of a variant group's first row).
 type Base = Omit<ProductFields, "attributes" | "hasVariants" | "variants" | "price" | "discount" | "stock" | "sku">;
 
 const readBase = (refs: Refs, cells: Record<string, string>): Base | string => {
@@ -180,7 +167,6 @@ const readPricing = (cells: Record<string, string>) => {
   return { price, discount, stock };
 };
 
-// "Colour: Black; Storage: 128GB" → attribute values, by attribute name and option label.
 const readOptions = (refs: Refs, mainCategoryId: string, text: string): ProductAttribute[] | string => {
   if (!text) return "Variant options are empty (e.g. “Colour: Black; Storage: 128GB”).";
   const forMain = refs.attributes.filter((each) =>
@@ -218,13 +204,11 @@ const readOptions = (refs: Refs, mainCategoryId: string, text: string): ProductA
   return result;
 };
 
-// The listing price of a variant product: its cheapest variant, and all the stock (as the form does).
 const listing = (variants: VariantFields[]) => {
   const cheapest = variants.reduce((best, each) => (each.price - each.discount < best.price - best.discount ? each : best));
   return { price: cheapest.price, discount: cheapest.discount, stock: variants.reduce((sum, each) => sum + each.stock, 0) };
 };
 
-// Product-level fields that differ from the product as it is.
 const baseChanges = (base: Base, product: Product) => {
   const changes: Partial<ProductFields> = {};
   const notes: string[] = [];
@@ -278,7 +262,6 @@ export const productImporter = (dispatch: AppDispatch): Importer => ({
     const byVariantSku = new Map(products.flatMap((each) => each.variants.map((variant) => [variant.sku.toUpperCase(), each] as const)));
     const plan: PlannedRow[] = [];
 
-    // Single products, row by row.
     for (const { row, cells } of rows.filter(({ cells }) => !same(cells[H.type] ?? "", VARIANTS))) {
       const label = cells[H.name] || cells[H.sku] || "(no name)";
       const base = readBase(refs, cells);
@@ -332,7 +315,6 @@ export const productImporter = (dispatch: AppDispatch): Importer => ({
       });
     }
 
-    // Variant products: rows grouped by Name.
     const groups = new Map<string, SheetRow[]>();
     for (const sheetRow of rows.filter(({ cells }) => same(cells[H.type] ?? "", VARIANTS))) {
       const key = (sheetRow.cells[H.name] ?? "").trim().toLowerCase();
@@ -377,7 +359,6 @@ export const productImporter = (dispatch: AppDispatch): Importer => ({
         continue;
       }
 
-      // The same product: one with variants, by any of these SKUs or by name.
       const existing =
         [...seenSkus].map((sku) => byVariantSku.get(sku)).find(Boolean) ??
         products.find((each) => each.hasVariants && same(each.name, base.name));

@@ -11,7 +11,6 @@ export const describeDiscount = (coupon: Pick<Coupon, "discountType" | "discount
     ? `${coupon.discountValue}% off${coupon.maximumDiscountAmount ? `, up to ${formatPrice(coupon.maximumDiscountAmount)}` : ""}`
     : `${formatPrice(coupon.discountValue)} off`;
 
-// Where a coupon stands today, beyond its on/off switch.
 export const couponWindow = (coupon: Pick<Coupon, "startDate" | "endDate" | "status" | "usageLimit" | "usedCount">): { label: string; tone: Tone } => {
   const now = Date.now();
   if (coupon.status === "inactive") return { label: "Off", tone: "neutral" };
@@ -21,7 +20,6 @@ export const couponWindow = (coupon: Pick<Coupon, "startDate" | "endDate" | "sta
   return { label: "Running", tone: "good" };
 };
 
-// <input type="date"> works in local days; the backend stores instants.
 export const toDayInput = (iso: string) => {
   const date = new Date(iso);
   const pad = (n: number) => String(n).padStart(2, "0");
