@@ -5,7 +5,6 @@ import type { Tone } from "./types";
 export const PRODUCTS_HREF = "/admin/products";
 export const PRODUCTS_PAGE_SIZE = 10;
 
-// Below this many in stock, a product is flagged as running low.
 export const LOW_STOCK = 5;
 
 export const CATALOG_STATUS_META: Record<CatalogStatus, { label: string; tone: Tone }> = {
@@ -13,8 +12,6 @@ export const CATALOG_STATUS_META: Record<CatalogStatus, { label: string; tone: T
   inactive: { label: "Inactive", tone: "neutral" },
 };
 
-// Copy per catalog kind. `hasLogo` and `parent` follow what each backend
-// validator accepts: only main categories and brands take an upload.
 export const CATALOG_COPY: Record<
   CatalogKind,
   {
@@ -58,11 +55,9 @@ export const CATALOG_COPY: Record<
   },
 };
 
-// Same limits the backend validators enforce.
 export const NAME_MIN = 2;
 export const NAME_MAX = 100;
 export const DESCRIPTION_MAX = 500;
-// Multer's `upload.array("images", 5)` on the product routes.
 export const PRODUCT_IMAGES_MAX = 5;
 export const IMAGE_MAX_BYTES = 5 * 1024 * 1024;
 export const IMAGE_ACCEPT = "image/png,image/jpeg,image/webp,image/avif";
@@ -81,7 +76,6 @@ export const ATTRIBUTE_TYPE_META: Record<AttributeType, { label: string; hint: s
 
 export const ATTRIBUTE_TYPES = Object.keys(ATTRIBUTE_TYPE_META) as AttributeType[];
 
-// Option values are stored lowercase by the backend.
 export const optionValue = (label: string) =>
   label
     .trim()

@@ -6,6 +6,5 @@ export type BrandsData = {
     placeholder: string;
   };
   empty: string;
-  // When the admin hasn't added any brands yet.
   none: string;
 };

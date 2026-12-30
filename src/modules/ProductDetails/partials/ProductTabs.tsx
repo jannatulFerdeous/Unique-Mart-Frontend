@@ -120,7 +120,6 @@ export function ProductTabs({ productId, detail }: Props) {
             {detail.richDescription.title}
           </h2>
 
-          {/* SSLCommerz asks for stock status in the product description. */}
           <p className="mt-3 text-ink-muted">
             {labels.availability}{" "}
             <span
@@ -133,7 +132,6 @@ export function ProductTabs({ productId, detail }: Props) {
             </span>
           </p>
 
-          {/* Sanitised on the server (shared/libs/storefront/description.ts). */}
           <div
             className="rich-text mt-4 leading-[1.85] text-ink-muted"
             dangerouslySetInnerHTML={{ __html: detail.richDescription.html }}

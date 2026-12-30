@@ -7,8 +7,6 @@ import { lineTotal, type CartLine } from "@/shared/libs/cart";
 import { formatPrice } from "@/shared/utils/price";
 import { cart_data } from "../config/constants";
 
-// Delivery depends on the address's district, so the basket leaves it to
-// checkout. Checkout passes the charge, and any coupon with the box to enter it.
 export function OrderSummary({
   lines,
   action,

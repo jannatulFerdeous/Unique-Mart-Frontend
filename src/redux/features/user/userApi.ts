@@ -11,7 +11,6 @@ import type {
 
 const LIST = { type: TAG.user, id: "LIST" } as const;
 
-// Multipart only when a profile photo rides along; plain JSON otherwise.
 const toBody = (fields: Partial<UserFields> & { password?: string }, image?: File) => {
   if (!image) return fields;
 
@@ -23,7 +22,6 @@ const toBody = (fields: Partial<UserFields> & { password?: string }, image?: Fil
   return form;
 };
 
-// Drop empty filters so the backend's exact-match filter doesn't see `role=`.
 const toSearch = (params: UserListParams) =>
   Object.fromEntries(Object.entries(params).filter(([, value]) => value !== undefined && value !== ""));
 
@@ -64,11 +62,9 @@ export const userApi = baseApi.injectEndpoints({
         body: toBody(changes, profileImage),
       }),
       transformResponse: (response: ApiResponse<User>) => response.data,
-      // LIST too: a status or role change can move the user out of the current tab.
       invalidatesTags: (_result, _error, { id }) => [LIST, { type: TAG.user, id }],
     }),
 
-    // The backend soft-deletes: the user stays, with status "deleted".
     deleteUser: build.mutation<User, string>({
       query: (id) => ({ url: `/users/${id}`, method: "DELETE" }),
       transformResponse: (response: ApiResponse<User>) => response.data,

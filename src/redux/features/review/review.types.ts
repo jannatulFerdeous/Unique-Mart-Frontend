@@ -1,4 +1,3 @@
-// Mirror the backend enum in `productReview.constant.ts`.
 export const REVIEW_STATUSES = ["pending", "approved", "rejected"] as const;
 
 export type ReviewStatus = (typeof REVIEW_STATUSES)[number];
@@ -6,9 +5,6 @@ export type ReviewStatus = (typeof REVIEW_STATUSES)[number];
 type Person = { _id: string; name: string; email?: string };
 type ProductRef = { _id: string; name: string; slug: string };
 
-// Mirrors the backend ProductReview document. Which references come back
-// populated depends on the route: the product page gets the reviewer's name,
-// "my reviews" the product, the admin list both.
 export type Review = {
   _id: string;
   userId: Person | string | null;
@@ -20,7 +16,6 @@ export type Review = {
   updatedAt: string;
 };
 
-// Mirrors the backend `createProductReviewValidationSchema`.
 export type CreateReviewArgs = { productId: string; rating: number; comment: string };
 
 export const REVIEW_LIMITS = { comment: { min: 3, max: 1000 } } as const;
@@ -28,7 +23,6 @@ export const REVIEW_LIMITS = { comment: { min: 3, max: 1000 } } as const;
 export type ReviewSummary = {
   count: number;
   average: number | null;
-  // Counts for 5★ down to 1★.
   breakdown: number[];
 };
 

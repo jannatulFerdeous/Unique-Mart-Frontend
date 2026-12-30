@@ -1,4 +1,3 @@
-// The coupon list at checkout. Set false to hide it.
 export const COUPONS_AT_CHECKOUT = true;
 
 export const checkout_data = {
@@ -42,7 +41,6 @@ export const checkout_data = {
   agreeRefund: "Return & Refund Policy",
 
   paymentHeading: "Payment",
-  // Shown under the payment options, in Bangla as the client asked.
   priceNotice:
     "কারিগরি ত্রুটির কারণে যদি পণ্যের মূল্যে কোনো অসঙ্গতি দেখা যায়, তবে ইউনিক অ্যান্ড স্মার্ট কর্তৃপক্ষ অর্ডার বাতিলের অধিকার সংরক্ষণ করে।",
   methods: {

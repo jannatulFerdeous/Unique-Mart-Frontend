@@ -41,9 +41,6 @@ export async function Header() {
   const nav = navFromTree((await getCatalog()).tree);
 
   return (
-    // The dark strip above it (::before) covers the hairline a scaled phone
-    // screen can leave between the very top and the stuck header; the header
-    // itself stays at top: 0 so nothing about its position jitters.
     <header className="sticky top-0 z-50 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-4 before:bg-inverse">
       <script
         type="application/ld+json"

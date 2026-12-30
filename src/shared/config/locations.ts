@@ -1,6 +1,3 @@
-// Where an address can be. Bangladesh addresses pick one of its 64 districts
-// (zila), grouped by division; elsewhere the city is typed.
-
 export const BANGLADESH = "Bangladesh";
 
 export const BD_DIVISIONS: { division: string; districts: string[] }[] = [
@@ -86,7 +83,6 @@ export const BD_DIVISIONS: { division: string; districts: string[] }[] = [
 
 export const BD_DISTRICTS = BD_DIVISIONS.flatMap((each) => each.districts);
 
-// Bangladesh first, then the rest A to Z.
 export const COUNTRIES = [
   BANGLADESH,
   ...[

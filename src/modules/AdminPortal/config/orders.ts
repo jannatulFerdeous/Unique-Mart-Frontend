@@ -13,7 +13,6 @@ export const ORDERS_HREF = "/account/orders";
 
 export const ORDERS_PAGE_SIZE = 10;
 
-// The backend's order flow, in order, plus cancelled.
 export const ORDER_STATUS_META: Record<OrderStatus, { label: string; tone: Tone; blurb: string }> = {
   pending: { label: "Pending", tone: "flow-1", blurb: "We'll confirm your order once it's paid." },
   confirmed: { label: "Confirmed", tone: "flow-2", blurb: "Your order is confirmed." },
@@ -23,7 +22,6 @@ export const ORDER_STATUS_META: Record<OrderStatus, { label: string; tone: Tone;
   cancelled: { label: "Cancelled", tone: "critical", blurb: "This order was cancelled." },
 };
 
-// `none` is an order nobody has started paying for yet.
 export const PAYMENT_STATUS_META: Record<PaymentStatus | "none", { label: string; tone: Tone }> = {
   none: { label: "Not paid", tone: "warning" },
   pending: { label: "Payment in progress", tone: "flow-1" },
@@ -39,11 +37,6 @@ export const PAYMENT_METHOD_NAME: Record<PaymentMethod, string> = {
   cod: "Cash on delivery",
 };
 
-// How an SSLCommerz payment was made, from what SSLCommerz reported once it
-// was verified. Null when it hasn't said (unpaid, or paid before it was kept).
-// card_type is "<network or wallet>-<bank or provider>", e.g. "VISA-Dutch
-// Bangla" or "BKASH-BKash"; card_brand is the kind: a card network,
-// "MOBILEBANKING" or "IB" (internet banking).
 export const paymentChannel = (details: PaymentDetails) => {
   const brand = details.cardBrand?.trim().toUpperCase() ?? "";
   const type = details.cardType?.trim() ?? "";
@@ -71,18 +64,14 @@ export const paymentChannel = (details: PaymentDetails) => {
   };
 };
 
-// One line for how a payment is (or will be) made.
 export const paymentMethodLabel = (method: PaymentMethod, details: PaymentDetails) =>
   method === "cod" ? "Cash on delivery" : (paymentChannel(details)?.label ?? "SSLCommerz");
 
-// A cash-on-delivery payment is pending until the order is delivered, which
-// isn't "in progress" the way an SSLCommerz payment is.
 export const paymentMetaFor = (status: PaymentStatus | null, method: PaymentMethod | null) =>
   method === "cod" && status === "pending"
     ? { label: "Pay on delivery", tone: "warning" as Tone }
     : PAYMENT_STATUS_META[status ?? "none"];
 
-// What staff must act on for a payment, most urgent first.
 export const paymentWarnings = (
   payment: PaymentDetails & { paymentStatus: PaymentStatus },
   orderStatus?: OrderStatus,
@@ -105,7 +94,6 @@ export const paymentWarnings = (
   return warnings;
 };
 
-// What a pending order is waiting for.
 export const orderBlurbFor = (status: OrderStatus, method: PaymentMethod | null) =>
   status === "pending" && method === "cod"
     ? "We'll confirm your order soon. Pay in cash when it arrives."
@@ -113,12 +101,8 @@ export const orderBlurbFor = (status: OrderStatus, method: PaymentMethod | null)
 
 export const ADMIN_ORDERS_HREF = "/admin/orders";
 
-// What staff can move an order to; it starts out pending.
 export const STAFF_ORDER_STATUSES = ["confirmed", "processing", "shipped", "delivered", "cancelled"] as const satisfies readonly OrderStatus[];
 
-// Why the backend would refuse this move given the payment, or null if it
-// wouldn't. `payment` is null when the customer never started paying. Cash on
-// delivery orders can be confirmed or cancelled while their payment is pending.
 export const statusBlockedBy = (
   next: OrderStatus,
   payment: PaymentStatus | null,
@@ -142,8 +126,6 @@ export const REFUND_STATUS_META: Record<RefundStatus, { label: string; tone: Ton
   cancelled: { label: "Cancelled", tone: "serious" },
 };
 
-// The backend refunds only paid payments, and only up to what's left once
-// completed and in-flight refunds are taken off.
 export const refundable = (payment: PaymentRefunds) =>
   ["paid", "partially_refunded"].includes(payment.paymentStatus)
     ? Math.max(
@@ -159,35 +141,23 @@ export const refundable = (payment: PaymentRefunds) =>
       )
     : 0;
 
-// Pulls an order id out of whatever was pasted: the id, an order page URL, or
-// SSLCommerz's value_a field.
 export const findOrderId = (text: string) => text.match(/[a-f\d]{24}/i)?.[0].toLowerCase() ?? null;
 
-// How often an order page re-checks a payment SSLCommerz hasn't settled yet.
 export const PAYMENT_POLL_MS = 10_000;
 
-// What SSLCommerz sent the shopper back with.
 export const PAYMENT_RESULT_NOTICE: Record<PaymentResult, { tone: "good" | "danger"; text: string }> = {
   success: { tone: "good", text: "Payment received. Thank you! We'll confirm your order shortly." },
   failed: { tone: "danger", text: "Your payment didn't go through. You can try again below." },
   cancelled: { tone: "danger", text: "You cancelled the payment. Pay below whenever you're ready." },
 };
 
-// The backend starts a payment for a pending order that isn't paid. A pending
-// payment may be one the shopper left (reloaded or closed SSLCommerz): the
-// backend asks SSLCommerz about it first and records it if it was paid. Never
-// for cash on delivery.
 export const canPay = (status: OrderStatus, payment: PaymentStatus | null, method: PaymentMethod | null) =>
   method !== "cod" &&
   status === "pending" &&
   (payment === null || payment === "pending" || payment === "failed" || payment === "cancelled");
 
-// The backend won't cancel a shipped, delivered or cancelled order, nor one
-// that's being paid for or has been paid (that needs a refund first). A cash
-// on delivery payment is pending until delivery, so it doesn't block.
 export const canCancel = (status: OrderStatus, payment: PaymentStatus | null, method: PaymentMethod | null) =>
   !["shipped", "delivered", "cancelled"].includes(status) &&
   !((payment === "pending" && method !== "cod") || payment === "paid" || payment === "partially_refunded");
 
-// Short, readable order number from the Mongo id.
 export const orderNumber = (id: string) => `#${id.slice(-8).toUpperCase()}`;

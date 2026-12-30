@@ -5,8 +5,6 @@ import type { CouponOffer } from "@/shared/libs/storefront/catalog";
 import { offers_data } from "../config/constants";
 import { CopyCode } from "./CopyCode";
 
-// Coupons running now: the code, what it takes off, the terms, and where it
-// applies, with the products it names.
 export function OfferCoupons({ coupons }: { coupons: CouponOffer[] }) {
   const { couponsTitle, couponsBody, couponCode, appliesTo, appliesEverything, seeAll } = offers_data;
 

@@ -4,7 +4,6 @@ import logoLight from "@/images/brand/logo-light.png";
 import { site } from "@/shared/config/site";
 import { cn } from "@/shared/utils/cn";
 
-// The header is dark, so it uses the logo with white lettering.
 export function Logo({ className }: { className?: string }) {
   return (
     <Link

@@ -23,15 +23,12 @@ export const productApi = baseApi.injectEndpoints({
       ],
     }),
 
-    // The backend looks single products up by slug.
     getProduct: build.query<Product, string>({
       query: (slug) => `/products/${slug}`,
       transformResponse: (response: ApiResponse<Product>) => response.data,
       providesTags: (result) => (result ? [{ type: TAG.product, id: result._id }] : []),
     }),
 
-    // JSON only. The validator wants real numbers, booleans and arrays, which a
-    // multipart body can't carry, so photos go up separately afterwards.
     createProduct: build.mutation<Product, ProductFields>({
       query: (fields) => ({ url: "/products", method: "POST", body: fields }),
       transformResponse: (response: ApiResponse<Product>) => response.data,
@@ -39,7 +36,6 @@ export const productApi = baseApi.injectEndpoints({
       onQueryStarted: refreshShop,
     }),
 
-    // Removes the product for good, photos and all. Past orders keep their own copy.
     deleteProduct: build.mutation<unknown, string>({
       query: (id) => ({ url: `/products/${id}`, method: "DELETE" }),
       invalidatesTags: (_result, _error, id) => [LIST, { type: TAG.product, id }],
@@ -53,7 +49,6 @@ export const productApi = baseApi.injectEndpoints({
       onQueryStarted: refreshShop,
     }),
 
-    // A multipart PATCH: the new photos, and which current ones to keep.
     uploadProductImages: build.mutation<Product, UploadProductImagesArgs>({
       query: ({ id, images, keep }) => ({
         url: `/products/${id}`,

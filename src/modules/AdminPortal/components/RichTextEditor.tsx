@@ -49,8 +49,6 @@ import { useUploadDescriptionImageMutation } from "@/redux/features/upload/uploa
 import { cn } from "@/shared/utils/cn";
 import { toRichText } from "@/shared/utils/richText";
 
-// "Heading 1–4" are stored as h2–h5: the product page's own h1 is the
-// product name, and its h2 heads the description.
 const HEADINGS = [
   { level: 2, label: "Heading 1", icon: <Heading1 /> },
   { level: 3, label: "Heading 2", icon: <Heading2 /> },
@@ -65,9 +63,6 @@ const ALIGNMENTS = [
   { value: "justify", label: "Justify", icon: <TextAlignJustify /> },
 ] as const;
 
-// A Word-style editor that reads and writes HTML. Plain-text values (older
-// descriptions, Excel imports) open as paragraphs. The shop sanitises what
-// it shows, so only the formatting the toolbar offers survives there.
 export function RichTextEditor({
   value,
   onChange,
@@ -96,7 +91,6 @@ export function RichTextEditor({
       TextAlign.configure({ types: ["heading", "paragraph"] }),
     ],
     content: toRichText(value),
-    // Rendered on the client only; avoids a hydration mismatch.
     immediatelyRender: false,
     editorProps: {
       attributes: {
@@ -310,7 +304,6 @@ function Toolbar({ editor, disabled }: { editor: Editor; disabled?: boolean }) {
   );
 }
 
-// A toolbar button that opens a short menu (headings, list types).
 function ToolMenu({
   label,
   icon,
@@ -394,7 +387,6 @@ function ToolMenu({
   );
 }
 
-// Upload a photo, or paste the address of one that's already online.
 function ImagePanel({ onInsert, onClose }: { onInsert: (src: string, alt: string) => void; onClose: () => void }) {
   const id = useId();
   const picker = useRef<HTMLInputElement>(null);
@@ -416,7 +408,6 @@ function ImagePanel({ onInsert, onClose }: { onInsert: (src: string, alt: string
     }
   };
 
-  // A form inside the product form isn't allowed, so Enter is handled here.
   const insertLink = (event?: FormEvent) => {
     event?.preventDefault();
     const src = link.trim();

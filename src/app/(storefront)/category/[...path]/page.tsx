@@ -13,7 +13,6 @@ import {
 } from "@/shared/libs/storefront/catalog";
 import { formatPrice } from "@/shared/utils/price";
 
-// /category/<main>/<category>/<sub>, following the admin's category tree.
 const nodeFor = async (path: string[]) => {
   const catalog = await getCatalog();
   return { catalog, node: findNode(catalog, path.map(decodeURIComponent)) };
@@ -44,7 +43,6 @@ export default async function CategoryPage({
   const { catalog, node } = await nodeFor(path);
 
   if (!node) {
-    // Short links like /category/iphone go to that category's full address.
     const short = path.length === 1 ? findNodeBySlug(catalog, decodeURIComponent(path[0])) : undefined;
     if (short) permanentRedirect(short.href);
     notFound();

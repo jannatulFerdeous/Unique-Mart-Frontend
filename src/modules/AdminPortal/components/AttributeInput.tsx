@@ -4,14 +4,11 @@ import { cn } from "@/shared/utils/cn";
 import { ChoiceChips } from "./ChoiceChips";
 import { Field, Input, Select } from "./Field";
 
-// What a form holds while someone types: text for everything except
-// pick-many, which is a list. `toValue` turns it into what the API takes.
 export type Draft = string | string[];
 
 export const toDraft = (value: AttributeValue | undefined): Draft =>
   value === undefined ? "" : Array.isArray(value) ? value : String(value);
 
-// `undefined` means "left empty"; `null` means "filled in, but not valid".
 export const toValue = (attribute: Pick<Attribute, "type">, draft: Draft | undefined): AttributeValue | undefined | null => {
   if (draft === undefined) return undefined;
   if (Array.isArray(draft)) return draft.length ? draft : undefined;
@@ -31,7 +28,6 @@ export const toValue = (attribute: Pick<Attribute, "type">, draft: Draft | undef
   }
 };
 
-// One control for one attribute. `compact` drops the label for table cells.
 export function AttributeInput({
   attribute,
   value,

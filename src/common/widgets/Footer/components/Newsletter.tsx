@@ -33,9 +33,6 @@ export function Newsletter() {
         </a>
       </div>
 
-      {/* Its own line, and w-0 + min-w-full keep it from widening this column
-          (which would squeeze the link columns beside it): it wraps to the
-          width the phone and email set instead. */}
       <a
         href={site.mapUrl}
         target="_blank"

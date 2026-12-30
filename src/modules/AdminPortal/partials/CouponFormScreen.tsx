@@ -24,18 +24,14 @@ import { SearchBox } from "../components/ListControls";
 import { EmptyState, Panel, ScreenHeader } from "../components/Panel";
 import { COUPONS_BLURB, COUPONS_HREF, endOfDay, startOfDay, toDayInput } from "../config/coupons";
 
-// Enough to list every product in one go for a store this size.
 const PRODUCT_LIMIT = 500;
-// Chips shown for a product search before asking for a narrower one.
 const PRODUCT_MATCHES = 40;
 
-// `id` given → edit that coupon; no `id` → add a new one.
 export function CouponFormScreen({ id }: { id?: string }) {
   const dispatch = useAppDispatch();
   const editing = id !== undefined;
   const { data: coupon, isLoading, isError, error, refetch } = useGetCouponQuery(id ?? "", { skip: !editing });
 
-  // Opening a form starts a fresh visit; drop any old list message.
   useEffect(() => {
     dispatch(clearNotice());
   }, [dispatch]);
@@ -113,7 +109,6 @@ const toDraft = (coupon?: Coupon): Draft => {
   };
 };
 
-// Mirrors `createCouponValidationSchema` and the service's extra checks.
 const check = (draft: Draft, usedCount: number): { errors: Errors; fields?: CouponFields } => {
   const errors: Errors = {};
   const number = (raw: string) => (raw.trim() === "" ? null : Number(raw));
@@ -198,7 +193,6 @@ function CouponForm({ coupon }: { coupon?: Coupon }) {
     }
   };
 
-  // Matching products, with the ticked ones always in view.
   const term = productSearch.trim().toLowerCase();
   const allProducts = products.data?.items ?? [];
   const productOptions = allProducts

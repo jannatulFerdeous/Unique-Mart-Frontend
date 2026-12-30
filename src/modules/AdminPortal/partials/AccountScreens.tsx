@@ -19,9 +19,6 @@ import { AVATAR_ACCEPT, NAME_MAX, checkAvatar, checkName } from "../config/users
 const blurb = (href: string) =>
   admin_data.nav.flatMap((group) => group.items).find((item) => item.href === href)?.blurb;
 
-// ---------------------------------------------------------------------------
-// Account Info
-
 export function ProfileScreen() {
   const { user: session } = useSession();
   const { data: user, isLoading, isError, error, refetch } = useGetUserQuery(session?.id ?? "", {
@@ -109,7 +106,6 @@ function ProfileForm({ user }: { user: User }) {
 
     try {
       const updated = await update({ id: user._id, changes }).unwrap();
-      // Keep the header greeting in step with the new name and phone.
       if (session) signIn({ ...session, name: updated.name, phone: updated.phone ?? undefined });
       setSaved(true);
     } catch (problem) {
@@ -123,7 +119,6 @@ function ProfileForm({ user }: { user: User }) {
         <div className="flex items-center gap-4 border-b border-line pb-5">
           <span className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-full bg-surface-muted text-lg font-bold text-ink-muted">
             {preview ? (
-              // eslint-disable-next-line @next/next/no-img-element
               <img src={preview} alt="" className="size-full object-cover" />
             ) : (
               initials(user.name) || "?"
@@ -192,9 +187,6 @@ function ProfileForm({ user }: { user: User }) {
     </form>
   );
 }
-
-// ---------------------------------------------------------------------------
-// FAQ
 
 export function AccountFaqScreen() {
   const [group, setGroup] = useState(faqGroups[0]?.id ?? "");

@@ -24,8 +24,6 @@ import { StatusPill } from "../components/StatusPill";
 import { REPORT_STATUS_META } from "../config/feedback";
 import { blurbFor } from "./AdminSidebar";
 
-// Open requests first; that's what the default view shows. A resolved one the
-// customer has written on again needs an answer, so it counts too.
 const isOpen = (report: Report) =>
   report.status === "pending" ||
   report.status === "in_progress" ||

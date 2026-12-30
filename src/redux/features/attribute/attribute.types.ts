@@ -1,8 +1,5 @@
 import type { CatalogStatus, Ref } from "../catalog/catalog.types";
 
-// Mirrors the backend attribute-group and attribute modules. Both are tied to
-// one or more main categories; `mainCategoryIds` comes back populated.
-
 export type AttributeGroup = {
   _id: string;
   name: string;
@@ -32,7 +29,6 @@ export type Attribute = {
   updatedAt: string;
 };
 
-// Every filter is optional: these lists use the backend's plain exact-match filter.
 export type AttributeListParams = {
   status?: CatalogStatus;
   mainCategoryIds?: string;

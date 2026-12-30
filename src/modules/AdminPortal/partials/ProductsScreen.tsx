@@ -47,7 +47,6 @@ export function ProductsScreen() {
   const [featured, setFeatured] = useState(false);
   const [page, setPage] = useState(1);
 
-  // Wait for a pause in typing before asking the server.
   useEffect(() => {
     const timer = window.setTimeout(() => {
       setSearchTerm(typed.trim());
@@ -60,7 +59,6 @@ export function ProductsScreen() {
   const categories = useGetCategoriesQuery({ status: "active" });
   const subCategories = useGetSubCategoriesQuery({ status: "active" });
 
-  // The category filter lists only aisles inside the chosen main category.
   const chosenMain = mainCategories.data?.items.find((each) => each.slug === mainCategory);
   const aisles = (categories.data?.items ?? []).filter(
     (each) => !chosenMain || refId(each.mainCategoryId) === chosenMain._id,
@@ -77,7 +75,6 @@ export function ProductsScreen() {
 
   const products = data?.items ?? [];
   const meta = data?.meta;
-  // A full page may mean more pages even if the reported total says otherwise.
   const hasNext = meta ? page < meta.totalPage || products.length === PRODUCTS_PAGE_SIZE : false;
   const filtered = searchTerm !== "" || mainCategory !== "" || category !== "" || featured;
   const first = (page - 1) * PRODUCTS_PAGE_SIZE + 1;
@@ -291,7 +288,6 @@ function ProductRow({ product, report }: { product: Product; report: Report }) {
         <div className="flex items-center gap-3">
           <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-control border border-line bg-surface">
             {photo ? (
-              // eslint-disable-next-line @next/next/no-img-element
               <img src={photo} alt="" className="h-full w-full object-contain" />
             ) : (
               <ImageOff className="size-4 text-ink-subtle" aria-label="No photo" />
@@ -364,7 +360,6 @@ function ProductRow({ product, report }: { product: Product; report: Report }) {
             <Pencil className="size-3.5" aria-hidden />
             Edit
           </ButtonLink>
-          {/* For good: the backend removes it and its photos. */}
           <ConfirmAction label="Delete" confirmLabel="Delete for good" cancelLabel="Keep" onConfirm={deleteProduct} />
         </div>
       </Td>

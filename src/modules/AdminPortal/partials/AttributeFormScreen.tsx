@@ -39,13 +39,11 @@ import { ATTRIBUTES_BLURB } from "./AttributesScreen";
 const sameOptions = (a: AttributeOption[], b: AttributeOption[]) =>
   a.length === b.length && a.every((each, index) => each.label === b[index].label && each.value === b[index].value);
 
-// `id` given → edit that attribute; no `id` → add a new one.
 export function AttributeFormScreen({ id }: { id?: string }) {
   const dispatch = useAppDispatch();
   const editing = id !== undefined;
   const { data: attribute, isLoading, isError, error, refetch } = useGetAttributeQuery(id ?? "", { skip: !editing });
 
-  // Opening a form starts a fresh visit; drop any old list message.
   useEffect(() => {
     dispatch(clearNotice());
   }, [dispatch]);
@@ -84,7 +82,6 @@ export function AttributeFormScreen({ id }: { id?: string }) {
 
 type OptionRow = AttributeOption & { key: number; valueEdited: boolean };
 
-// Stable React keys for option rows, which have no id of their own.
 let optionKey = 0;
 
 const optionRow = (option: AttributeOption = { label: "", value: "" }): OptionRow => ({
@@ -118,7 +115,6 @@ function AttributeForm({ attribute }: { attribute?: Attribute }) {
   const [status, setStatus] = useState<CatalogStatus>(attribute?.status ?? "active");
   const [errors, setErrors] = useState<Errors>({});
 
-  // A new attribute starts in the same main categories as its group.
   const pickGroup = (id: string) => {
     setGroupId(id);
     const chosen = groupList.find((each) => each._id === id);
@@ -166,7 +162,6 @@ function AttributeForm({ attribute }: { attribute?: Attribute }) {
     if (!attribute || trimmed !== attribute.name) fields.name = trimmed;
     if (!attribute || groupId !== attribute.groupId) fields.groupId = groupId;
     if (!attribute || !sameSet(mainCategoryIds, initialIds)) fields.mainCategoryIds = mainCategoryIds;
-    // The validator checks options against `type` only when both are sent.
     if (!attribute || type !== attribute.type || !sameOptions(finalOptions, initialOptions)) {
       fields.type = type;
       if (withOptions || attribute) fields.options = finalOptions;

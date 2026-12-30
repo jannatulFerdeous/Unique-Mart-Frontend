@@ -43,7 +43,6 @@ export const home_data: HomeData = {
     href: "/shop/exclusive",
   },
 
-  // Its logos are every brand the admin has added.
   brandWall: {
     title: "Exclusively Available",
   },
@@ -87,7 +86,6 @@ export const home_data: HomeData = {
     href: "/shop/top-selling",
   },
 
-  // A tab for each of the brands with the most products in the admin.
   brands: {
     title: "Shop By Brands",
     href: "/brands",

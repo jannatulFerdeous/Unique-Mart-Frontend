@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { AdminShell } from "@/modules/AdminPortal";
 
-// Same dashboard as /admin; the sidebar shows what the signed-in role can use.
 export const metadata: Metadata = {
   title: {
     default: "My account",

@@ -8,7 +8,6 @@ import { cn } from "@/shared/utils/cn";
 import { Button } from "./Button";
 import { StatusPill } from "./StatusPill";
 
-// One sheet row, checked and ready: what it will do, or why it can't.
 export type PlannedRow = {
   row: number;
   label: string;
@@ -19,12 +18,9 @@ export type PlannedRow = {
 };
 
 export type Importer = {
-  // e.g. "products"
   noun: string;
-  // What the sheet needs, in a sentence or two.
   help: string;
   template: () => Promise<void>;
-  // Reads the rows against what's in the shop; nothing is saved yet.
   plan: (rows: SheetRow[], headers: string[]) => Promise<PlannedRow[]>;
 };
 
@@ -43,8 +39,6 @@ const ACTION_PILL = {
   skip: { label: "No change", tone: "neutral" },
 } as const;
 
-// "Download Excel" for a list, and "Upload Excel" when the list can be filled
-// from a sheet: pick a file, review what each row will do, then apply.
 export function ExcelActions({ onDownload, importer }: { onDownload: () => Promise<void>; importer?: Importer }) {
   const [downloading, setDownloading] = useState(false);
   const [downloadProblem, setDownloadProblem] = useState<string | null>(null);

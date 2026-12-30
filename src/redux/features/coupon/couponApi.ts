@@ -7,7 +7,6 @@ const LIST = { type: TAG.coupon, id: "LIST" } as const;
 
 export const couponApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
-    // Newest first, every status.
     getCoupons: build.query<Coupon[], void>({
       query: () => "/coupons",
       transformResponse: (response: ApiResponse<Coupon[]>) => response.data,
@@ -20,14 +19,11 @@ export const couponApi = baseApi.injectEndpoints({
       providesTags: (_result, _error, id) => [{ type: TAG.coupon, id }],
     }),
 
-    // The backend's DELETE only switches a coupon off, the same as saving
-    // `status: "inactive"`, so the admin uses this for both.
     saveCoupon: build.mutation<Coupon, SaveCouponArgs>({
       query: ({ id, fields }) =>
         id ? { url: `/coupons/${id}`, method: "PATCH", body: fields } : { url: "/coupons", method: "POST", body: fields },
       transformResponse: (response: ApiResponse<Coupon>) => response.data,
       invalidatesTags: (_result, _error, { id }) => [LIST, ...(id ? [{ type: TAG.coupon, id }] : [])],
-      // The offers page lists active coupons and counts them in its banner.
       onQueryStarted: refreshShop,
     }),
   }),

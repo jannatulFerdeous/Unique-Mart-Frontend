@@ -1,17 +1,11 @@
-// What a coupon takes off a basket, worked out from the active coupons and
-// the catalogue. The backend's createOrder applies the same rules when the
-// order goes in; keep the two in step.
-
 import { refId } from "@/redux/features/catalog/catalog.types";
 import { formatPrice } from "@/shared/utils/price";
 import { couponHeadline, couponTerms, type ActiveCoupon, type Catalog } from "./catalog";
 
-// One basket line: the product and what the line costs after its discount.
 export type CouponLine = { productId: string; total: number };
 
 export type CouponCheck = { ok: true; code: string; discount: number } | { ok: false; reason: string };
 
-// A coupon as checkout lists it, with what it would do to this basket.
 export type BasketCoupon = {
   code: string;
   headline: string;
@@ -29,7 +23,6 @@ const evaluate = (catalog: Catalog, coupon: ActiveCoupon, lines: CouponLine[]): 
   const restricted = products.size + categories.size + mains.size > 0;
   const byId = new Map(catalog.products.map((product) => [product._id, product]));
 
-  // With no products or categories named, the coupon covers the whole basket.
   const applies = (productId: string) => {
     if (!restricted) return true;
     const product = byId.get(productId);
@@ -57,13 +50,11 @@ const evaluate = (catalog: Catalog, coupon: ActiveCoupon, lines: CouponLine[]): 
   return { ok: true, code: coupon.code, discount: Math.round(Math.min(off, eligible)) };
 };
 
-// A code the shopper typed.
 export const checkCoupon = (catalog: Catalog, coupons: ActiveCoupon[], code: string, lines: CouponLine[]): CouponCheck => {
   const coupon = coupons.find((each) => each.code === normalizeCode(code));
   return coupon ? evaluate(catalog, coupon, lines) : { ok: false, reason: "That code isn't valid or has expired." };
 };
 
-// Every active coupon, the ones that work on this basket first, biggest saving first.
 export const basketCoupons = (catalog: Catalog, coupons: ActiveCoupon[], lines: CouponLine[]): BasketCoupon[] =>
   coupons
     .map((coupon) => ({

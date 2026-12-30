@@ -2,9 +2,6 @@ import Image from "next/image";
 import type { BrandMark } from "@/shared/libs/storefront/catalog";
 import { cn } from "@/shared/utils/cn";
 
-// Fills its (relative, sized) parent with the brand's logo or, when the admin
-// hasn't uploaded one, its name (or just its initial where the name is
-// already printed next to it).
 export function BrandLogo({
   brand,
   sizes,

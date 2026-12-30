@@ -7,8 +7,6 @@ import { ErrorScreen, error_copy, primaryButton, secondaryButton } from "@/commo
 import { useSession } from "@/shared/libs/session";
 import { homeFor } from "../config/access";
 
-// A dashboard page that failed to render, shown inside the dashboard so the
-// sidebar stays.
 export function DashboardError({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {
   const { user } = useSession();
 

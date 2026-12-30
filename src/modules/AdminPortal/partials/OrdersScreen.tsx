@@ -38,9 +38,6 @@ import { blurbFor } from "./AdminSidebar";
 
 const itemCount = (order: Order) => order.items.reduce((sum, item) => sum + item.quantity, 0);
 
-// ---------------------------------------------------------------------------
-// My Orders
-
 export function OrdersScreen() {
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState<OrderStatus | "">("");
@@ -51,7 +48,6 @@ export function OrdersScreen() {
   });
 
   const orders = data?.items ?? [];
-  // The backend's total is capped at the page size, so a full page may mean more.
   const hasNext = orders.length === ORDERS_PAGE_SIZE;
 
   return (
@@ -164,18 +160,10 @@ export function OrdersScreen() {
   );
 }
 
-// ---------------------------------------------------------------------------
-// One order
-
-// `placed` is set straight after checkout; `paid` is what SSLCommerz sent the
-// shopper back with.
 export function OrderDetailScreen({ id, placed, paid }: { id: string; placed?: boolean; paid?: PaymentResult }) {
   const { data: order, isLoading, isError, error, refetch } = useGetMyOrderQuery(id);
   const payment = useGetOrderPaymentQuery(id);
   const method = payment.data?.paymentMethod ?? null;
-  // While SSLCommerz hasn't reported back, keep asking; a second subscription
-  // to the same entry polls only while it's pending. Cash on delivery stays
-  // pending until delivery, so there's nothing to ask.
   const awaiting = payment.data?.paymentStatus === "pending" && method !== "cod";
   useGetOrderPaymentQuery(id, { skip: !awaiting, pollingInterval: PAYMENT_POLL_MS, skipPollingIfUnfocused: true });
   const [cancel, { isLoading: cancelling }] = useCancelOrderMutation();
@@ -214,20 +202,16 @@ export function OrderDetailScreen({ id, placed, paid }: { id: string; placed?: b
 
   const meta = ORDER_STATUS_META[order.orderStatus];
   const { shippingAddress: to } = order;
-  // If the payment status can't be read, assume it's unpaid; the backend refuses anything it shouldn't allow.
   const paymentStatus = payment.data?.paymentStatus ?? null;
   const paymentMeta = paymentMetaFor(paymentStatus, method);
   const cod = method === "cod";
-  // The pop-up from this page is still open.
   const paying = Boolean(popup.orderId) && !popup.closed;
 
   const pay = async () => {
     setFeedback(null);
-    // Opened now, during the click, or the browser blocks it.
     const opened = openPaymentWindow();
     try {
       const { checkoutUrl } = await createPayment({ orderId: order._id }).unwrap();
-      // A blocked pop-up sends this whole tab to SSLCommerz instead.
       goToPayment(opened, checkoutUrl);
       if (opened) popup.start(order._id, opened);
       else setLeaving(true);

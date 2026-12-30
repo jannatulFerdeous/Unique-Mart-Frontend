@@ -4,12 +4,8 @@ import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 
 import { Check, ChevronDown, Search } from "lucide-react";
 import { cn } from "@/shared/utils/cn";
 
-// Options, optionally under headings (e.g. districts by division).
 export type SearchSelectGroup = { label?: string; options: string[] };
 
-// A dropdown with a search box, in the shop's own style rather than the
-// operating system's menu. It draws its own label: inside a <label>, clicks on
-// the list would be handed back to the button and reopen it.
 export function SearchSelect({
   label,
   value,
@@ -47,8 +43,6 @@ export function SearchSelect({
   const search = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLUListElement>(null);
 
-  // What the search leaves, still grouped, plus the same options in one list
-  // for the arrow keys.
   const shown = useMemo(() => {
     const term = query.trim().toLowerCase();
     return groups
@@ -73,18 +67,15 @@ export function SearchSelect({
     close(true);
   };
 
-  // Typing goes straight into the search box once the list is open.
   useEffect(() => {
     if (open) search.current?.focus();
   }, [open]);
 
-  // Keep the highlighted option in view while moving with the keys.
   useEffect(() => {
     if (!open) return;
     list.current?.querySelector(`#${CSS.escape(optionId(active))}`)?.scrollIntoView({ block: "nearest" });
   });
 
-  // A click anywhere else closes it.
   useEffect(() => {
     if (!open) return;
     const outside = (event: MouseEvent) => {

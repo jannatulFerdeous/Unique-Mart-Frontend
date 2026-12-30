@@ -8,7 +8,6 @@ import { decodeBack } from "@/shared/libs/session";
 import { auth_data } from "../config/constants";
 import { useAccount } from "../hooks/useAccount";
 
-// The parts of Google Identity Services this button uses.
 type GoogleIdentity = {
   accounts: {
     id: {
@@ -29,7 +28,6 @@ declare global {
 
 const CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
 
-// Google draws its own button between 200 and 400px wide.
 const BUTTON_WIDTH = { min: 200, max: 400 };
 
 export function GoogleButton({ view, back }: { view: "login" | "register"; back?: string }) {
@@ -53,7 +51,6 @@ export function GoogleButton({ view, back }: { view: "login" | "register"; back?
     }
   };
 
-  // Runs once the script loads and again whenever this form mounts.
   const draw = () => {
     const identity = window.google?.accounts.id;
     if (!identity || !slot.current || !CLIENT_ID) return;

@@ -11,7 +11,6 @@ import type {
   SaveArgs,
 } from "./attribute.types";
 
-// A store defines a few hundred of these at most; one page holds them all.
 const LIST_LIMIT = 500;
 
 const GROUP_LIST = { type: TAG.attributeGroup, id: "LIST" } as const;

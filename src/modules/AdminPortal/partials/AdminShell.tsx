@@ -5,7 +5,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Lock, LogOut, Menu, Store, X } from "lucide-react";
-// White lettering for the dark sidebar; dark lettering for the light top bar.
 import logoDark from "@/images/brand/logo.png";
 import logoLight from "@/images/brand/logo-light.png";
 import { useAccount } from "@/modules/Auth/hooks/useAccount";
@@ -19,9 +18,6 @@ import { AdminSidebar } from "./AdminSidebar";
 
 const noop = () => () => {};
 
-// The session lives in this browser, so the server can't know it. Until the
-// page has loaded in the browser, show a neutral placeholder instead of
-// flashing the sign-in screen at someone who is signed in.
 const useInBrowser = () => useSyncExternalStore(noop, () => true, () => false);
 
 export function AdminShell({ children }: { children: ReactNode }) {
@@ -67,7 +63,6 @@ function Shell({ user, children }: { user: SessionUser; children: ReactNode }) {
         </div>
       </div>
 
-      {/* Phones: the menu slides in from the left over a fading backdrop. */}
       <div
         inert={!menuOpen}
         className={cn("fixed inset-0 z-50 lg:hidden", menuOpen ? "visible" : "invisible delay-300")}
@@ -124,7 +119,6 @@ function Shell({ user, children }: { user: SessionUser; children: ReactNode }) {
             <p className="hidden truncate text-sm font-semibold text-ink lg:block">{shell.subtitle}</p>
           </div>
 
-          {/* Phones: the icon alone, like Sign out. */}
           <Link
             href="/"
             aria-label={shell.viewSite}

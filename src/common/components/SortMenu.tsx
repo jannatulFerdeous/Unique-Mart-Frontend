@@ -11,8 +11,6 @@ type Props<Id extends string> = {
   onChange: (id: Id) => void;
 };
 
-// A sort picker that opens right under itself. A native <select> leaves the
-// list to the browser, which on some phones floats it off in a corner.
 export function SortMenu<Id extends string>({ label, options, value, onChange }: Props<Id>) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);

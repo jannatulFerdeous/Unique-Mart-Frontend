@@ -24,7 +24,6 @@ import { Table, TableScroll, Td, Th, Tr } from "../components/Table";
 import { SUBSCRIBER_STATUS_META } from "../config/feedback";
 import { blurbFor } from "./AdminSidebar";
 
-// A one-column CSV of the addresses on screen, for a mailing tool.
 const download = (subscribers: Subscriber[]) => {
   const csv = ["email", ...subscribers.map((each) => each.email)].join("\n");
   const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));

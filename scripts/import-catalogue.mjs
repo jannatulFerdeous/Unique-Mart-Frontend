@@ -1,15 +1,3 @@
-// Imports the scraped catalogue (.cache/catalogue, written by
-// scrape-catalogue.mjs) into the backend through its public API, using the
-// same contracts as the admin forms.
-//
-//   node scripts/import-catalogue.mjs                    plan only, writes nothing
-//   node scripts/import-catalogue.mjs --apply catalog    brands, categories, specs
-//   node scripts/import-catalogue.mjs --apply products   products and their photos
-//
-// Re-runnable: anything that already exists (matched by slug) is reused, and a
-// product whose slug exists is skipped. API base comes from --api, then
-// NEXT_PUBLIC_API_BASE_URL in .env.local.
-
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -24,7 +12,7 @@ const flag = (name) => {
   const index = args.indexOf(name);
   return index === -1 ? undefined : args[index + 1];
 };
-const APPLY = flag("--apply"); // "catalog" | "products" | undefined
+const APPLY = flag("--apply");
 if (APPLY && !["catalog", "products"].includes(APPLY)) {
   console.error('--apply takes "catalog" or "products"');
   process.exit(1);
@@ -36,9 +24,6 @@ const envApi = () => {
   return readFileSync(file, "utf8").match(/^NEXT_PUBLIC_API_BASE_URL=(.+)$/m)?.[1]?.trim();
 };
 const API = flag("--api") ?? envApi() ?? "http://localhost:5000/api/v1";
-
-// ---------------------------------------------------------------------------
-// Text helpers (same cleaning as scrape-catalogue.mjs)
 
 const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", rsquo: "’", lsquo: "‘", rdquo: "”", ldquo: "“", ndash: "–", mdash: "—", hellip: "…", trade: "™", reg: "®", deg: "°", times: "×", middot: "·" };
 
@@ -56,16 +41,13 @@ const text = (html) =>
 
 const oneLine = (html) => text(html).replace(/\s*\n\s*/g, " ").trim();
 
-// Mentions of the source shop, and warranty promises that aren't ours to make.
 const BANNED =
   /gadget\s*(?:&|and)\s*gear|gadgetandgear|\bg&g\b|authoriz|authoris|warrant|showroom|outlet|best price|cheapest|lowest price|official (?:store|reseller|retailer)|genuine|after-?sales/i;
 const SPEC_BANNED = /warrant|guarantee/i;
 
-// The backend's own slugify (src/app/utils/slugify.ts), so lookups match.
 const slugify = (value) =>
   value.toLowerCase().trim().replace(/[^a-z0-9\s-]/g, "").replace(/\s+/g, "-").replace(/-+/g, "-");
 
-// The admin form's option value (AdminPortal/config/catalog.ts optionValue).
 const optionValue = (label) =>
   label.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 
@@ -77,10 +59,6 @@ const list = (value) =>
     .map((each) => each.trim())
     .filter(Boolean);
 
-// ---------------------------------------------------------------------------
-// Reading the scrape
-
-// Spec group titles in the source drift ("Main Feature" / "Main Features").
 const GROUP_ALIASES = {
   "main feature": "Main Features",
   "network & amp; connectivity": "Network & Connectivity",
@@ -89,13 +67,10 @@ const GROUP_ALIASES = {
 };
 const groupName = (title) => GROUP_ALIASES[title.toLowerCase()] ?? title;
 
-// Variant option keys in the source, mapped to the attribute that holds them.
 const VARIANT_KEYS = { color: "Colour", storage: "Storage", memory: "Storage", "dial size": "Dial Size", "strap size": "Strap Size" };
 
 const MENU_ORDER = JSON.parse(readFileSync(path.join(CACHE, "menu.json"), "utf8")).map((each) => each.name);
 
-// A model family for products filed only two levels deep, e.g.
-// "Infinix Hot 70 (8/128GB)" → "Infinix Hot 70".
 const family = (name) =>
   name
     .replace(/\(.*?\)/g, "")
@@ -173,15 +148,10 @@ const products = readdirSync(RAW)
       description: parseDescription(raw),
       images: gallery(raw).slice(0, 5),
       isFeatured: Boolean(raw.isFeatured),
-      // The product-level `comingSoon` is stale in the source (set on in-stock
-      // products); only call it upcoming when every SKU says so.
       isUpcoming: (raw.skus ?? []).length > 0 && raw.skus.every((sku) => sku.comingSoon),
     };
   })
   .sort((a, b) => MENU_ORDER.indexOf(a.main) - MENU_ORDER.indexOf(b.main) || a.name.localeCompare(b.name));
-
-// ---------------------------------------------------------------------------
-// API
 
 const call = async (method, route, body) => {
   const init = { method, headers: {} };
@@ -202,7 +172,6 @@ const call = async (method, route, body) => {
 
 const items = (json) => (Array.isArray(json.data) ? json.data : (json.data?.data ?? []));
 
-// Some list routes filter on `status` even when it's missing, so ask for both.
 const listAll = async (route) => {
   const found = new Map();
   for (const status of ["active", "inactive"]) {
@@ -213,10 +182,6 @@ const listAll = async (route) => {
 
 const refId = (ref) => (typeof ref === "string" ? ref : ref?._id);
 
-// ---------------------------------------------------------------------------
-// Plan: what the catalog needs, with names made unique the way the backend
-// requires (category, sub-category and attribute names are unique store-wide).
-
 const existing = {
   brands: await listAll("/brands"),
   mains: await listAll("/main-categories"),
@@ -226,8 +191,6 @@ const existing = {
   attributes: await listAll("/attributes"),
 };
 
-// Name for a node under `parentKey`; the first claimant (menu order) keeps the
-// plain name, later ones get "(Main category)" appended.
 const namer = (records, parentOf) => {
   const taken = new Map(records.map((each) => [each.slug, parentOf(each)]));
   const chosen = new Map();
@@ -244,7 +207,7 @@ const namer = (records, parentOf) => {
 
 const mainKey = (name) => existing.mains.find((each) => each.slug === slugify(name))?._id ?? `new:${name}`;
 const categoryName = namer(existing.categories, (each) => refId(each.mainCategoryId));
-const categoryKeys = new Map(); // `${main}::${category}` → planned name
+const categoryKeys = new Map();
 for (const product of products) {
   const key = `${product.main}::${product.category}`;
   if (!categoryKeys.has(key)) categoryKeys.set(key, categoryName(product.category, mainKey(product.main), product.main));
@@ -257,8 +220,6 @@ const categoryParent = (name) => {
 const subName = namer(existing.subs, (each) => refId(each.categoryId));
 for (const product of products) product.subName = subName(product.sub, categoryParent(product.categoryName), product.main);
 
-// Spec attributes: one text attribute per (group, label). A label used in more
-// than one group, or clashing with a variant attribute, is qualified by group.
 const variantNames = new Set(Object.values(VARIANT_KEYS).map(slugify));
 const labelGroups = new Map();
 for (const product of products) {
@@ -267,8 +228,6 @@ for (const product of products) {
     labelGroups.get(row.label).add(row.group);
   }
 }
-// An attribute already filed under another group (say, an earlier hand-made
-// "Storage") also forces the qualified name; one in the same group is ours.
 const groupOf = (attribute) => existing.groups.find((each) => each._id === attribute.groupId)?.name;
 const clashes = (group, label) =>
   existing.attributes.some((each) => each.slug === slugify(label) && groupOf(each) !== group);
@@ -282,9 +241,9 @@ const plan = {
   mains: [...new Set(products.map((each) => each.main))],
   categories: [...new Map(products.map((each) => [each.categoryName, each.main])).entries()],
   subs: [...new Map(products.map((each) => [each.subName, each.categoryName])).entries()],
-  groups: new Map(), // group → Set(main)
-  specAttributes: new Map(), // name → { group, label, mains }
-  variantAttributes: new Map(), // name → { labels: Map(value → label), mains }
+  groups: new Map(),
+  specAttributes: new Map(),
+  variantAttributes: new Map(),
 };
 
 for (const product of products) {
@@ -309,7 +268,6 @@ for (const product of products) {
   }
 }
 
-// Variant attributes live in this group unless they already exist elsewhere.
 const VARIANT_GROUP = "General";
 for (const name of plan.variantAttributes.keys()) {
   const known = existing.attributes.find((each) => each.slug === slugify(name));
@@ -319,7 +277,6 @@ for (const name of plan.variantAttributes.keys()) {
   plan.variantAttributes.get(name).group = group;
 }
 
-// A product sells as variants when its SKUs differ by at least one option.
 for (const product of products) {
   product.hasVariants = product.variants.length > 1 && product.variants.every((each) => each.options.some((option) => option.attribute));
 }
@@ -366,9 +323,6 @@ if (!APPLY) {
   console.log("\nPlan only. Run with --apply catalog, then --apply products.");
   process.exit(0);
 }
-
-// ---------------------------------------------------------------------------
-// Apply
 
 const bySlug = (records, name) => records.find((each) => each.slug === slugify(name));
 let created = 0;
@@ -439,7 +393,6 @@ const ensureCatalog = async () => {
       options,
       isFilterable: true,
     });
-    // An existing pick-one attribute keeps its choices and gains the missing ones.
     const have = attribute.options ?? [];
     const merged = [...have, ...options.filter((option) => !have.some((each) => each.value === option.value))];
     const wanted = union(attribute.mainCategoryIds.map(refId), ids);

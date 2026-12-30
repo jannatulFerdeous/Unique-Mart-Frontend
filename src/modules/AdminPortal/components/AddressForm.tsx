@@ -31,7 +31,6 @@ const NAMES: Record<TextField, string> = {
   postalCode: "Postal code",
 };
 
-// Mirrors the backend's length checks so mistakes show beside the field.
 const check = (fields: AddressFields) => {
   const errors: Partial<Record<TextField, string>> = {};
   for (const key of Object.keys(ADDRESS_LIMITS) as TextField[]) {
@@ -42,7 +41,6 @@ const check = (fields: AddressFields) => {
   return errors;
 };
 
-// Adds a delivery address, or edits one when `address` is given.
 export function AddressForm({
   address,
   makeDefault = false,
@@ -97,8 +95,6 @@ export function AddressForm({
   };
 
   const inBangladesh = fields.country === BANGLADESH;
-  // An older address may hold a city or country that isn't in the lists; keep
-  // it on offer so editing doesn't lose it.
   const oddDistrict = inBangladesh && fields.city && !BD_DISTRICTS.includes(fields.city) ? fields.city : null;
   const oddCountry = fields.country && !COUNTRIES.includes(fields.country) ? fields.country : null;
 
@@ -106,8 +102,6 @@ export function AddressForm({
     setFields((current) => ({
       ...current,
       country,
-      // Into Bangladesh: keep the city only if it's a district. Out of it:
-      // start the city afresh.
       city:
         country === BANGLADESH
           ? BD_DISTRICTS.includes(current.city)

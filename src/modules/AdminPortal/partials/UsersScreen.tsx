@@ -58,7 +58,6 @@ export function UsersScreen() {
   const [searchTerm, setSearchTerm] = useState("");
   const [page, setPage] = useState(1);
 
-  // Wait for a pause in typing before asking the server.
   useEffect(() => {
     const timer = window.setTimeout(() => {
       setSearchTerm(typed.trim());
@@ -77,7 +76,6 @@ export function UsersScreen() {
 
   const users = data?.users ?? [];
   const meta = data?.meta;
-  // A full page may mean more pages even if the reported total says otherwise.
   const hasNext = meta ? page < meta.totalPage || users.length === USERS_PAGE_SIZE : false;
 
   const report: Report = (tone, text) => dispatch(showNotice({ scope: "users", tone, text }));
@@ -186,7 +184,6 @@ export function UsersScreen() {
             action={<Button onClick={() => refetch()}>Try again</Button>}
           />
         ) : users.length === 0 && page > 1 ? (
-          // Blocking or deleting the last users on a page can leave it empty.
           <EmptyState
             title="Nothing left on this page"
             action={<Button onClick={() => setPage(1)}>Back to page 1</Button>}
@@ -257,7 +254,6 @@ function Avatar({ user }: { user: User }) {
   return (
     <span className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-surface-muted text-xs font-semibold text-ink-muted">
       {url ? (
-        // eslint-disable-next-line @next/next/no-img-element
         <img src={url} alt="" className="h-full w-full object-cover" />
       ) : (
         initials(user.name) || "?"

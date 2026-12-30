@@ -11,8 +11,6 @@ import {
   type Catalog,
 } from "@/shared/libs/storefront/catalog";
 
-// An active brand from the admin with its live products; a brand with none yet
-// still gets its page, which says so.
 const brandFor = (catalog: Catalog, slug: string) => {
   const brand = catalog.brands.find((each) => each.slug === slug);
   return brand

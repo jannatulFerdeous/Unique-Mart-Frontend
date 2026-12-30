@@ -1,6 +1,5 @@
 import type { ApiMeta } from "../../api/types";
 
-// Mirror the backend enums in `user.constant.ts`.
 export const USER_ROLES = ["super_admin", "admin", "moderator", "customer"] as const;
 export const USER_STATUSES = ["active", "blocked", "deleted"] as const;
 
@@ -8,7 +7,6 @@ export type UserRole = (typeof USER_ROLES)[number];
 export type UserStatus = (typeof USER_STATUSES)[number];
 export type AuthProviderName = "credentials" | "google" | "apple";
 
-// Mirrors the backend User document (password is never returned).
 export type User = {
   _id: string;
   name: string;

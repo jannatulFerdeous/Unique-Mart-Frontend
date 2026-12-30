@@ -1,7 +1,5 @@
 import { cn } from "@/shared/utils/cn";
 
-// The stock label laid over a product photo (SSLCommerz asks for stock status
-// on the image). The photo's box must be `relative`.
 export function StockBadge({ label, inStock }: { label: string; inStock: boolean }) {
   return (
     <span

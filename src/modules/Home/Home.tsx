@@ -28,28 +28,23 @@ import { StrapBanner } from "./partials/StrapBanner";
 import { TopSelling } from "./partials/TopSelling";
 import { TrustStrip } from "./partials/TrustStrip";
 
-// Cards per homepage row; the row's "View all" link shows the rest.
 const ROW = 12;
 
 const cards = (catalog: Catalog, products: ApiProduct[]) =>
   products.slice(0, ROW).map((product) => toCard(catalog, product));
 
-// The products behind a /category/... link from the homepage config.
 const linked = (catalog: Catalog, href: string) => {
   const path = href.replace(/^\/category\//, "").split("/");
   const node = path.length === 1 ? findNodeBySlug(catalog, path[0]) : findNode(catalog, path);
   return node ? productsUnder(catalog, node) : [];
 };
 
-// Every row is driven by what the admin sets: the Exclusive / Featured ticks,
-// date added, sales, brand and category.
 const rowsFor = (catalog: Catalog) => {
-  const all = catalog.products; // newest first
+  const all = catalog.products;
   const exclusive = all.filter((product) => product.isExclusive);
   const featured = all.filter((product) => product.isFeatured);
 
   return {
-    // Until something is ticked Exclusive, the row shows featured products.
     exclusive: cards(catalog, exclusive.length ? exclusive : featured),
     topSelling: cards(
       catalog,
@@ -61,7 +56,6 @@ const rowsFor = (catalog: Catalog) => {
   };
 };
 
-// The brands with the most live products, each with a row of them.
 const brandTabs = (catalog: Catalog, brands: BrandMark[]): BrandTab[] =>
   brands
     .filter((brand) => brand.productCount > 0)
@@ -78,7 +72,6 @@ const brandTabs = (catalog: Catalog, brands: BrandMark[]): BrandTab[] =>
       ),
     }));
 
-// Category tiles whose link leads somewhere with products, pointed at the full address.
 const featuredCategories = (catalog: Catalog): FeaturedCategory[] =>
   home_data.categories.items.flatMap((item) => {
     const path = item.href.replace(/^\/category\//, "").split("/");
@@ -88,7 +81,6 @@ const featuredCategories = (catalog: Catalog): FeaturedCategory[] =>
 
 export async function Home() {
   const [fromAdmin, catalog] = await Promise.all([getHeroSlides(), getCatalog()]);
-  // Backend down or no live banners → keep the bundled slides so the hero never disappears.
   const slides = fromAdmin?.length ? fromAdmin : home_data.hero.slides;
   const rows = rowsFor(catalog);
   const brandMarks = toBrandMarks(catalog);

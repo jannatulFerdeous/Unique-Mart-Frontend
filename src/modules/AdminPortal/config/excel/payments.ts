@@ -39,7 +39,6 @@ const COLUMNS: SheetColumn<StaffPayment>[] = [
   { header: "Bank transaction ID", width: 22, value: (each) => each.sslcommerzBankTransactionId },
 ];
 
-// Every payment the filters match, one row each.
 export async function downloadPayments(dispatch: AppDispatch, filters: Omit<PaymentListParams, "page" | "limit">) {
   const payments = await fetchAllPayments(dispatch, filters);
   await downloadSheet(`payments-${fileDate()}.xlsx`, "Payments", COLUMNS, payments);

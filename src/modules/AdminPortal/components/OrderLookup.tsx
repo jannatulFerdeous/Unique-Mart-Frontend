@@ -9,8 +9,6 @@ import { Button } from "./Button";
 import { Field, Input } from "./Field";
 import { Panel } from "./Panel";
 
-// Opens a customer's order by its id, e.g. one pasted from SSLCommerz. The id
-// found goes into the address (?order=…) so the page can be shared.
 export function OrderLookup({
   title,
   href,

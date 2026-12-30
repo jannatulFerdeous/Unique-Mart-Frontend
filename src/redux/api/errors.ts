@@ -3,8 +3,6 @@ import type { ApiErrorBody } from "./types";
 const isApiErrorBody = (data: unknown): data is ApiErrorBody =>
   typeof data === "object" && data !== null && typeof (data as ApiErrorBody).message === "string";
 
-// The backend forwards some errors raw: a failed Zod check arrives as its
-// issue list in JSON, a unique-index clash as Mongo's E11000 text.
 const readable = (message: string): string => {
   if (message.includes("E11000")) return "Something with that name or SKU already exists.";
   if (!message.trimStart().startsWith("[")) return message;
@@ -19,7 +17,6 @@ const readable = (message: string): string => {
   }
 };
 
-// Turns an RTK Query error (or anything `unwrap()` throws) into a message people can act on.
 export const apiErrorMessage = (
   error: unknown,
   fallback = "Something went wrong. Please try again.",

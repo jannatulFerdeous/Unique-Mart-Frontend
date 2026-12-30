@@ -1,22 +1,13 @@
 import { createHash } from "node:crypto";
 import { API_BASE_URL } from "@/shared/config/api";
 
-// Uploads one image for a product description to Cloudinary and answers with
-// its address. The backend only uploads images attached to a record (a
-// product's gallery, a brand's logo), so the description editor uses this.
-
 const MAX_BYTES = 5 * 1024 * 1024;
-// No SVG: it can carry scripts.
 const TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"];
 const FOLDER = "unique-mart/descriptions";
 
 const fail = (status: number, message: string) => Response.json({ success: false, message }, { status });
 
 export async function POST(request: Request) {
-  // Only admins. The backend lets the same roles list coupons as edit
-  // products, so its answer to that says whether this token may upload.
-  // It answers an expired or broken token with a 500, not a 401; both go back
-  // as 401 so the dashboard refreshes the token and retries.
   const authorization = request.headers.get("authorization");
   if (!authorization?.startsWith("Bearer ")) return fail(401, "Please sign in again.");
   const check = await fetch(`${API_BASE_URL}/coupons`, { headers: { authorization }, cache: "no-store" }).catch(

@@ -29,9 +29,6 @@ export const primaryButton =
 export const secondaryButton =
   "inline-flex items-center justify-center rounded-control border border-line-strong bg-surface px-6 py-3 font-bold whitespace-nowrap text-ink transition-colors hover:border-ink-subtle";
 
-// The top of every error page: what happened, a product search on shop pages,
-// ways on, and an illustration beside it (above it when `compact`, as in the
-// dashboard). `reference` is the error digest, to quote to support.
 export function ErrorScreen({
   eyebrow,
   title,

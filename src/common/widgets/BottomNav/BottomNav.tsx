@@ -11,15 +11,12 @@ import { cn } from "@/shared/utils/cn";
 
 type Tab = { label: string; href: string; icon: LucideIcon; count?: number; ariaLabel?: string; active: boolean };
 
-// The phone's way around the shop: wishlist, cart, orders and account, pinned
-// to the bottom of the screen. From lg up these live in the header instead.
 export function BottomNav() {
   const pathname = usePathname();
   const { user } = useSession();
   const wishlist = useWishlistCount();
   const cart = useCartCount();
 
-  // Signed out, orders and account go to the login page and come back after.
   const signInFor = (path: string) => `/auth/login?back=${encodeURIComponent(encodeBack(path))}`;
   const within = (path: string) => pathname === path || pathname.startsWith(`${path}/`);
 
@@ -56,7 +53,6 @@ export function BottomNav() {
 
   return (
     <>
-      {/* Keeps the end of the page clear of the bar. */}
       <div aria-hidden className="h-16 lg:hidden" />
 
       <nav

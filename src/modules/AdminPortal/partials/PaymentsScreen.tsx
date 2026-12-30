@@ -43,7 +43,6 @@ const METHOD_LABEL: Record<PaymentMethod, string> = {
 const customerOf = (payment: StaffPayment) =>
   payment.userId && typeof payment.userId === "object" ? payment.userId : null;
 
-// Refunds go back through SSLCommerz, and only on money it took.
 const refundable = (payment: StaffPayment) =>
   payment.paymentMethod === "sslcommerz" &&
   (payment.paymentStatus === "paid" ||
@@ -63,7 +62,6 @@ export function PaymentsScreen() {
   });
 
   const payments = data?.items ?? [];
-  // The backend's total is capped at the page size, so a full page may mean more.
   const hasNext = payments.length === ORDERS_PAGE_SIZE;
   const filtered = Boolean(status || method);
 

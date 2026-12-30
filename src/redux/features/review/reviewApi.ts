@@ -8,7 +8,6 @@ const forProduct = (productId: string) => ({ type: TAG.review, id: `PRODUCT-${pr
 
 export const reviewApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
-    // Approved reviews only, newest first. Public.
     getProductReviews: build.query<Review[], string>({
       query: (productId) => `/product-reviews/product/${productId}`,
       transformResponse: (response: ApiResponse<Review[]>) => response.data,
@@ -21,14 +20,12 @@ export const reviewApi = baseApi.injectEndpoints({
       providesTags: [MINE],
     }),
 
-    // New reviews wait for an admin to approve them.
     createReview: build.mutation<Review, CreateReviewArgs>({
       query: (body) => ({ url: "/product-reviews", method: "POST", body }),
       transformResponse: (response: ApiResponse<Review>) => response.data,
       invalidatesTags: [MINE, ALL],
     }),
 
-    // Admin: every review, any status.
     getAllReviews: build.query<Review[], void>({
       query: () => "/product-reviews",
       transformResponse: (response: ApiResponse<Review[]>) => response.data,
@@ -41,7 +38,6 @@ export const reviewApi = baseApi.injectEndpoints({
       invalidatesTags: (_result, _error, { review }) => [ALL, MINE, forProduct(productIdOf(review))],
     }),
 
-    // Gone for good, not a status change.
     deleteReview: build.mutation<null, Review>({
       query: (review) => ({ url: `/product-reviews/${review._id}`, method: "DELETE" }),
       transformResponse: () => null,

@@ -43,7 +43,6 @@ export function ProductTop({ product, detail }: Props) {
   const [nagging, setNagging] = useState(false);
   const [added, setAdded] = useState(false);
 
-  // Options pick a variant; the variant sets the price, stock and SKU.
   const groups = detail?.options ?? [];
   const variants = detail?.variants ?? [];
   const matches = (choice: Record<string, string>) =>
@@ -59,14 +58,12 @@ export function ProductTop({ product, detail }: Props) {
   const available = variants.length ? Boolean(chosen && chosen.stock > 0) : detail?.inStock !== false;
 
   const gallery = detail?.gallery?.length ? detail.gallery : [product.image];
-  // Every photo stays listed; picking a colour brings its first photo up big.
   const colorGroup = groups.find((group) => /colou?r/i.test(group.label));
   const colorShot = (choice: Record<string, string>) => {
     const first = colorGroup ? detail?.colorGallery?.[choice[colorGroup.label]]?.[0] : undefined;
     return first ? gallery.findIndex((each) => each.src === first.src) : -1;
   };
 
-  // Picking a value with no variant for the other picks jumps to one that has it.
   const pick = (label: string, value: string) => {
     const next = { ...picks, [label]: value };
     const fallback = variants.find((variant) => variant.options[label] === value);
@@ -91,7 +88,6 @@ export function ProductTop({ product, detail }: Props) {
   const needsColor = colors.length > 0 && color === null;
   const chosenColor = color === null ? null : (colors[color]?.name ?? null);
 
-  // Puts the chosen version in the shopper's cart; false if the backend refused.
   const addLine = async () => {
     if (!signedIn) {
       goSignIn();
@@ -167,7 +163,6 @@ export function ProductTop({ product, detail }: Props) {
           </p>
         )}
 
-        {/* Used items show no price: shoppers call or WhatsApp for it. */}
         {!product.used && (
           <p className="mt-4 flex flex-wrap items-baseline gap-3">
             <span className="text-2xl font-bold text-tertiary md:text-3xl">
@@ -224,7 +219,6 @@ export function ProductTop({ product, detail }: Props) {
           const current = picks[group.label];
           const shots = group === colorGroup ? detail?.colorGallery : undefined;
 
-          // Colours with photos pick by photo; the name shows beside the label.
           if (shots && group.values.some((value) => shots[value]?.length)) {
             return (
               <div key={group.label} className="mt-5">

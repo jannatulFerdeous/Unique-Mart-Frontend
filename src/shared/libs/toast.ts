@@ -1,7 +1,5 @@
 import { useSyncExternalStore } from "react";
 
-// One short message at a time along the bottom of the shop, for actions that
-// happen away from a form: the heart on a card, "Add to basket" on a row.
 export type Toast = { id: number; tone: "good" | "danger"; text: string };
 
 const SHOW_FOR = 5000;

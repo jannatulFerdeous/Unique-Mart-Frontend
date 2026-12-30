@@ -4,7 +4,6 @@ import { useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { offers_data } from "../config/constants";
 
-// The coupon code, with a button that puts it on the clipboard.
 export function CopyCode({ code }: { code: string }) {
   const [copied, setCopied] = useState(false);
 
@@ -13,9 +12,7 @@ export function CopyCode({ code }: { code: string }) {
       await navigator.clipboard.writeText(code);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // No clipboard access: the code is on screen to type.
-    }
+    } catch {}
   };
 
   return (

@@ -41,13 +41,11 @@ export type WideBanner = {
   mobile: StaticImageData;
 };
 
-// A homepage product row; its products come from the admin (see Home.tsx).
 export type HomeRow = {
   title: string;
   href: string;
 };
 
-// `key` is the brand's slug in the admin; `logo` is null when none was uploaded.
 export type BrandTab = {
   key: string;
   label: string;

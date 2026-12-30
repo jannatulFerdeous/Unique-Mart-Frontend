@@ -6,8 +6,6 @@ import { cn } from "@/shared/utils/cn";
 
 type Variant = "card" | "inline";
 
-// `variantId` is the version of a product with variants that the heart saves.
-// On a card any saved version fills the heart; inline, only `variantId` does.
 export function WishlistButton({
   productId,
   variantId,

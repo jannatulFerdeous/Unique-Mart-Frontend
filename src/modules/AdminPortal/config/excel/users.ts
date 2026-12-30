@@ -34,14 +34,12 @@ export async function downloadUsers(dispatch: AppDispatch, filters: Omit<UserLis
   await downloadSheet(`users-${fileDate()}.xlsx`, "Users", COLUMNS, users);
 }
 
-// "Admin", "admin" or "Super admin" → the role.
 const toRole = (text: string): UserRole | null =>
   USER_ROLES.find((role) => role === text.toLowerCase().replace(/\s+/g, "_") || ROLE_LABEL[role].toLowerCase() === text.toLowerCase()) ??
   null;
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// Upload: new accounts, one per row. An email that already has an account is skipped.
 export const userImporter = (dispatch: AppDispatch): Importer => ({
   noun: "users",
   help:
